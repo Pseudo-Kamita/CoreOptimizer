@@ -1,0 +1,58 @@
+<Window x:Class="CoreOptimizer.App.Views.HomogeneousCpuNoticeDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource NoticeHomogeneousTitle}"
+        Width="510"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BrushBgWindow}"
+        Foreground="{DynamicResource BrushTextPrimary}"
+        FontFamily="{StaticResource AppFontFamily}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Icon="pack://application:,,,/Assets/app.ico">
+
+    <Border Margin="18" Style="{StaticResource CardBorderStyle}" Padding="20">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource BrushAmberTint}" Margin="0,0,12,0">
+                    <TextBlock Text="!" FontSize="{DynamicResource FontSizeHeader}" FontWeight="Bold" Foreground="{DynamicResource BrushAmberText}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="{DynamicResource NoticeHomogeneousTitle}"
+                           FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock x:Name="MessageTextBlock"
+                       TextWrapping="Wrap"
+                       LineHeight="{DynamicResource LineHeightBody}"
+                       FontSize="{DynamicResource FontSizeBase}"
+                       Foreground="{DynamicResource BrushTextSecondary}"
+                       Margin="0,0,0,18" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <CheckBox x:Name="DontShowAgainCheckBox"
+                          Grid.Column="0"
+                          Style="{StaticResource AdaptiveCheckBoxStyle}"
+                          Content="{DynamicResource CheckDontShowAgain}"
+                          VerticalAlignment="Center" />
+
+                <Button Grid.Column="1"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Content="{DynamicResource BtnUnderstand}"
+                        MinWidth="96"
+                        IsDefault="True"
+                        Click="OnOkClicked" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,184 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="AppTitle">Core Optimizer</sys:String>
+    <sys:String x:Key="AppByline">by Wook</sys:String>
+    <sys:String x:Key="AppSubtitle">Hybrid CPU Core Manager</sys:String>
+
+    <sys:String x:Key="NavPrograms">Programs</sys:String>
+    <sys:String x:Key="NavMonitor">CPU Monitor</sys:String>
+    <sys:String x:Key="NavSettings">Settings</sys:String>
+    <sys:String x:Key="NavDeveloper">Developer</sys:String>
+
+    <sys:String x:Key="BtnRestartAsAdmin">Run as Admin</sys:String>
+    <sys:String x:Key="BtnDropAdmin">Drop Admin</sys:String>
+    <sys:String x:Key="TooltipIsAdmin">Currently running with Administrator privileges. Click to restart as a standard user.</sys:String>
+    <sys:String x:Key="TooltipNotAdmin">Currently running without Administrator privileges. Click to restart as Administrator.</sys:String>
+    <sys:String x:Key="LangKorean">한국어</sys:String>
+    <sys:String x:Key="LangEnglish">English</sys:String>
+
+    <sys:String x:Key="NoticeHomogeneousTitle">Standard CPU Detected</sys:String>
+    <sys:String x:Key="NoticeHomogeneousBody" xml:space="preserve">The detected CPU ({0}) is a standard homogeneous processor without Intel P+E hybrid cores or an AMD Dual-CCD topology.&#x0a;&#x0a;You can still assign specific cores to programs, though performance gains on this CPU architecture will be very limited.</sys:String>
+    <sys:String x:Key="NoticeHomogeneousBanner">Standard non-hybrid CPU detected. Core affinity tuning is still available, but performance benefits are very limited on this architecture.</sys:String>
+    <sys:String x:Key="CheckDontShowAgain">Don't show this again</sys:String>
+    <sys:String x:Key="BtnUnderstand">OK</sys:String>
+    <sys:String x:Key="BtnDismiss">Dismiss</sys:String>
+
+    <sys:String x:Key="OptInInfoBanner">Core Optimizer only manages processes you explicitly save below. Unconfigured apps and your Windows power plan are never touched.</sys:String>
+    <sys:String x:Key="HeaderRunningPrograms">Running Programs (Unconfigured)</sys:String>
+    <sys:String x:Key="HeaderSavedPrograms">Saved Programs</sys:String>
+    <sys:String x:Key="PlaceholderSearchRunning">Search running apps (e.g. chrome, game)...</sys:String>
+    <sys:String x:Key="SortByName">Sort: Name (A–Z)</sys:String>
+    <sys:String x:Key="SortByMemory">Sort: Memory</sys:String>
+    <sys:String x:Key="SortByCpu">Sort: CPU Usage</sys:String>
+    <sys:String x:Key="SortByGpu">Sort: GPU Usage</sys:String>
+    <sys:String x:Key="CheckShowSystemProcesses">Show system processes</sys:String>
+    <sys:String x:Key="BtnRefresh">Refresh</sys:String>
+    <sys:String x:Key="BtnAddExeManually">+ Add Program (.exe)</sys:String>
+
+    <sys:String x:Key="ColEnabled">On</sys:String>
+    <sys:String x:Key="ColAppName">Program</sys:String>
+    <sys:String x:Key="ColInstances">Procs</sys:String>
+    <sys:String x:Key="ColCpu">CPU</sys:String>
+    <sys:String x:Key="ColGpu">GPU</sys:String>
+    <sys:String x:Key="ColMemory">Memory</sys:String>
+    <sys:String x:Key="ColCoreConfig">Core Assignment</sys:String>
+    <sys:String x:Key="ColStatus">Status</sys:String>
+    <sys:String x:Key="ColActions">Actions</sys:String>
+
+    <sys:String x:Key="BtnAdvanced">Advanced</sys:String>
+    <sys:String x:Key="BtnSave">Save</sys:String>
+    <sys:String x:Key="BtnDelete">Delete</sys:String>
+
+    <sys:String x:Key="StatusApplied">Applied</sys:String>
+    <sys:String x:Key="StatusNeedsAdmin">Needs Admin</sys:String>
+    <sys:String x:Key="StatusNotRunning">Not Running</sys:String>
+    <sys:String x:Key="StatusDisabled">Paused</sys:String>
+    <sys:String x:Key="StatusError">Failed</sys:String>
+
+    <sys:String x:Key="EmptyRunningTitle">No unconfigured running programs match.</sys:String>
+    <sys:String x:Key="EmptyRunningSubtitle">Clear your search filter or enable 'Show system processes'.</sys:String>
+    <sys:String x:Key="EmptySavedTitle">No saved program rules yet.</sys:String>
+    <sys:String x:Key="EmptySavedSubtitle">Pick cores for an app above and click [Save] to move it here and apply automatically across restarts.</sys:String>
+
+    <sys:String x:Key="ToastRuleSaved">Saved and applied core rule for '{0}'.</sys:String>
+    <sys:String x:Key="ToastRuleDeleted">Deleted rule for '{0}' and restored default cores.</sys:String>
+    <sys:String x:Key="ToastRuleEnabled">Enabled rule for '{0}'.</sys:String>
+    <sys:String x:Key="ToastRuleDisabled">Paused rule for '{0}' and restored default cores.</sys:String>
+    <sys:String x:Key="ToastCopied">Copied to clipboard: {0}</sys:String>
+
+    <sys:String x:Key="FilterOpenExeTitle">Select Executable (.exe)</sys:String>
+    <sys:String x:Key="FilterOpenExeFilter">Executable Files (*.exe)|*.exe</sys:String>
+
+    <sys:String x:Key="PresetPCoresOnly">P-Cores Only</sys:String>
+    <sys:String x:Key="PresetPCoresPhysicalOnly">P-Cores Physical (No-HT)</sys:String>
+    <sys:String x:Key="PresetECoresOnly">E-Cores Only</sys:String>
+    <sys:String x:Key="PresetLpECoresOnly">Low-Power E-Cores Only</sys:String>
+    <sys:String x:Key="PresetCcd0Only">CCD 0 Only</sys:String>
+    <sys:String x:Key="PresetCcd1Only">CCD 1 Only</sys:String>
+    <sys:String x:Key="PresetPhysicalOnly">Physical Cores Only</sys:String>
+    <sys:String x:Key="PresetAllCores">All Cores</sys:String>
+    <sys:String x:Key="PresetCustom">Custom</sys:String>
+    <sys:String x:Key="CoreCountFormat">{0} cores</sys:String>
+
+    <sys:String x:Key="AdvDialogTitle">Advanced Core &amp; Scheduling Settings</sys:String>
+    <sys:String x:Key="AdvDialogSubtitle">Select individual logical cores or use quick presets, then click [Save].</sys:String>
+    <sys:String x:Key="AdvQuickSelectLabel">Quick Select</sys:String>
+    <sys:String x:Key="BtnSelectAll">Select All</sys:String>
+    <sys:String x:Key="BtnClearAll">Clear All</sys:String>
+    <sys:String x:Key="AdvSelectedCoresLabel">Selected Cores</sys:String>
+    <sys:String x:Key="AdvErrorNoCores">Please select at least 1 core before saving.</sys:String>
+    <sys:String x:Key="AdvOptionsHeader">Additional Options (Optional)</sys:String>
+    <sys:String x:Key="AdvModeLabel">Enforcement Mode</sys:String>
+    <sys:String x:Key="AdvModeHard">Hard Affinity (Strictly restrict to selected cores)</sys:String>
+    <sys:String x:Key="AdvModeSoft">Soft CPU Sets (Preferred cores via Windows scheduler)</sys:String>
+    <sys:String x:Key="AdvPriorityLabel">CPU Priority</sys:String>
+    <sys:String x:Key="AdvEcoQoSLabel">Efficiency Mode (EcoQoS)</sys:String>
+    <sys:String x:Key="OptUnchanged">Unchanged (Default)</sys:String>
+    <sys:String x:Key="OptEnable">Enable</sys:String>
+    <sys:String x:Key="OptDisable">Disable</sys:String>
+    <sys:String x:Key="PriorityIdle">Idle</sys:String>
+    <sys:String x:Key="PriorityBelowNormal">Below Normal</sys:String>
+    <sys:String x:Key="PriorityNormal">Normal</sys:String>
+    <sys:String x:Key="PriorityAboveNormal">Above Normal</sys:String>
+    <sys:String x:Key="PriorityHigh">High</sys:String>
+    <sys:String x:Key="BtnCancel">Cancel</sys:String>
+
+    <sys:String x:Key="GroupPCores">P-Cores (Performance)</sys:String>
+    <sys:String x:Key="GroupECores">E-Cores (Efficiency)</sys:String>
+    <sys:String x:Key="GroupLpECores">LP E-Cores (Low Power)</sys:String>
+    <sys:String x:Key="GroupStandardCores">CPU Cores</sys:String>
+
+    <sys:String x:Key="MonitorTotalCpu">Total CPU</sys:String>
+    <sys:String x:Key="MonitorPCoreAvg">P-Cores Avg</sys:String>
+    <sys:String x:Key="MonitorECoreAvg">E-Cores Avg</sys:String>
+    <sys:String x:Key="MonitorLpECoreAvg">LP E-Cores Avg</sys:String>
+    <sys:String x:Key="MonitorActiveParked">Active / Parked</sys:String>
+    <sys:String x:Key="MonitorArchitecture">Detected Topology</sys:String>
+    <sys:String x:Key="MonitorOverviewTitle">Recent CPU Utilization</sys:String>
+    <sys:String x:Key="MonitorWindowBadgeFormat">{0}s</sys:String>
+    <sys:String x:Key="MonitorThreadsHeader">Live Per-Thread Utilization Graphs</sys:String>
+    <sys:String x:Key="MonitorParkedTag">Parked</sys:String>
+
+    <sys:String x:Key="ArchHybrid">Hybrid (P+E)</sys:String>
+    <sys:String x:Key="ArchMultiCcd">Multi-CCD</sys:String>
+    <sys:String x:Key="ArchHomogeneous">Standard CPU</sys:String>
+
+    <sys:String x:Key="SettingsStartupSection">Startup &amp; Behavior</sys:String>
+    <sys:String x:Key="SettingsAutostartCheck">Start automatically with Windows (minimized to tray)</sys:String>
+    <sys:String x:Key="SettingsAutostartDesc">If unchecked, Core Optimizer never runs at boot and only runs when you open it manually.</sys:String>
+    <sys:String x:Key="SettingsAutostartAdminCheck">Start elevated as Administrator (control all apps without UAC prompts)</sys:String>
+    <sys:String x:Key="SettingsAutostartAdminDesc">Registers a battery-friendly Task Scheduler logon job. Requires one-time UAC confirmation.</sys:String>
+    <sys:String x:Key="SettingsMinimizeToTray">Minimize to system tray instead of exiting when closing the window</sys:String>
+    <sys:String x:Key="SettingsThemeSection">Appearance Theme</sys:String>
+    <sys:String x:Key="SettingsThemeDesc">Follow your Windows light/dark theme automatically or choose a mode manually.</sys:String>
+    <sys:String x:Key="ThemeSystem">System Default</sys:String>
+    <sys:String x:Key="ThemeLight">Light Mode</sys:String>
+    <sys:String x:Key="ThemeDark">Dark Mode</sys:String>
+    <sys:String x:Key="SettingsScaleSection">Text Size (UI Scale)</sys:String>
+    <sys:String x:Key="SettingsScaleDesc">Drag the slider to scale text size across the entire app in real time (80%–120%).</sys:String>
+    <sys:String x:Key="BtnResetScale">Reset to 100%</sys:String>
+    <sys:String x:Key="SettingsLanguageSection">Language</sys:String>
+    <sys:String x:Key="SettingsPollingSection">Refresh Rate</sys:String>
+    <sys:String x:Key="SettingsPollingDesc">How frequently Core Optimizer checks for newly launched programs matching your saved rules.</sys:String>
+    <sys:String x:Key="SettingsPollingFast">Fast (500ms)</sys:String>
+    <sys:String x:Key="SettingsPollingBalanced">Recommended (1000ms)</sys:String>
+    <sys:String x:Key="SettingsPollingLight">Power Saving (2000ms)</sys:String>
+    <sys:String x:Key="SettingsMonitorHistorySection">CPU Graph Time Window</sys:String>
+    <sys:String x:Key="SettingsMonitorHistoryDesc">Choose how many seconds of history appear in CPU Monitor graphs. Changing this resets the current graph history.</sys:String>
+    <sys:String x:Key="SettingsMonitorHistory30">30s</sys:String>
+    <sys:String x:Key="SettingsMonitorHistory45">45s (Default)</sys:String>
+    <sys:String x:Key="SettingsMonitorHistory60">60s</sys:String>
+    <sys:String x:Key="SettingsBackupSection">Backup &amp; Sharing</sys:String>
+    <sys:String x:Key="BtnOpenConfigFolder">Open Config Folder</sys:String>
+    <sys:String x:Key="BtnExportConfig">Export Settings (.json)</sys:String>
+    <sys:String x:Key="BtnImportConfig">Import Settings (.json)</sys:String>
+    <sys:String x:Key="ToastExportSuccess">Settings exported successfully.</sys:String>
+    <sys:String x:Key="ToastImportSuccess">Settings imported successfully.</sys:String>
+    <sys:String x:Key="ToastActionFailed">Action failed: {0}</sys:String>
+    <sys:String x:Key="ToastAutostartUpdated">Autostart setting updated.</sys:String>
+    <sys:String x:Key="SettingsAboutSection">About Core Optimizer</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.0 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.0 by Wook (MIT Open Source)</sys:String>
+    <sys:String x:Key="SettingsAboutBullet1">Single portable executable with zero ads, paywall popups, or telemetry.</sys:String>
+    <sys:String x:Key="SettingsAboutBullet2">Enforces cores strictly on programs you explicitly save.</sys:String>
+    <sys:String x:Key="SettingsAboutBullet3">Never overrides or alters your Windows power plan.</sys:String>
+    <sys:String x:Key="SettingsAboutBullet4">Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
+
+    <sys:String x:Key="DevHeroSummary">A lightweight open-source utility for Intel Hybrid (P+E) and AMD Dual-CCD CPUs that lets you easily pin chosen programs to specific cores and preserve rules across restarts. Also supports live per-core utilization graphs and fine-grained per-process core, priority, and EcoQoS controls.</sys:String>
+    <sys:String x:Key="DevContactSection">Developer Contact &amp; Links</sys:String>
+    <sys:String x:Key="DevNameLabel">Developer</sys:String>
+    <sys:String x:Key="DevFullName">Lim Dongwook</sys:String>
+    <sys:String x:Key="DevGitHubLabel">GitHub</sys:String>
+    <sys:String x:Key="DevEmailLabel">Email</sys:String>
+    <sys:String x:Key="DevWebsiteLabel">Website</sys:String>
+    <sys:String x:Key="BtnOpenLink">Open</sys:String>
+    <sys:String x:Key="BtnCopy">Copy</sys:String>
+    <sys:String x:Key="DevTechNotesSection">Design Philosophy &amp; License</sys:String>
+
+    <sys:String x:Key="TrayOpen">Open Core Optimizer</sys:String>
+    <sys:String x:Key="TrayActiveRules">Active Rules: {0}</sys:String>
+    <sys:String x:Key="TrayExit">Exit</sys:String>
+
+</ResourceDictionary>

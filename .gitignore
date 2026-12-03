@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+artifacts/
+*.user
+*.suo
+.vs/
+.vscode/
+*.tmp
+*.bak
+config.json

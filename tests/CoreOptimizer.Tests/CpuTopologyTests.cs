@@ -1,0 +1,226 @@
+using CoreOptimizer.Core.Models;
+using CoreOptimizer.Core.Native;
+using Xunit;
+
+namespace CoreOptimizer.Tests;
+
+public sealed class CpuTopologyTests
+{
+    private static List<RawCpuSetEntry> Build13700KEntries()
+    {
+        var list = new List<RawCpuSetEntry>();
+        // 8 P-Cores (16 LPs), EfficiencyClass = 1
+        for (int c = 0; c < 8; c++)
+        {
+            byte coreIdx = (byte)(c * 2);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2), 0, (byte)(c * 2), coreIdx, 0, 0, 1, false));
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2 + 1), 0, (byte)(c * 2 + 1), coreIdx, 0, 0, 1, true));
+        }
+        // 8 E-Cores (8 LPs), EfficiencyClass = 0
+        for (int c = 0; c < 8; c++)
+        {
+            byte lp = (byte)(16 + c);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + lp), 0, lp, lp, 0, 0, 0, true));
+        }
+        return list;
+    }
+
+    private static List<RawCpuSetEntry> Build13900KEntries()
+    {
+        var list = new List<RawCpuSetEntry>();
+        for (int c = 0; c < 8; c++)
+        {
+            byte coreIdx = (byte)(c * 2);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2), 0, (byte)(c * 2), coreIdx, 0, 0, 1, false));
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2 + 1), 0, (byte)(c * 2 + 1), coreIdx, 0, 0, 1, false));
+        }
+        for (int c = 0; c < 16; c++)
+        {
+            byte lp = (byte)(16 + c);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + lp), 0, lp, lp, 0, 0, 0, false));
+        }
+        return list;
+    }
+
+    private static List<RawCpuSetEntry> BuildLunarLakeEntries()
+    {
+        // Intel Core Ultra 7 258V (Lunar Lake): 4P (no HT) + 4E, single LLC
+        var list = new List<RawCpuSetEntry>();
+        for (byte c = 0; c < 4; c++)
+        {
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 0, 0, 1, false));
+        }
+        for (byte c = 4; c < 8; c++)
+        {
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 0, 0, 0, false));
+        }
+        return list;
+    }
+
+    private static List<RawCpuSetEntry> BuildMeteorLakeEntries()
+    {
+        // 3-tier Hybrid: 6P (12T, eff=2) + 8E (8T, eff=1) + 2 LP-E (2T, eff=0)
+        var list = new List<RawCpuSetEntry>();
+        for (int c = 0; c < 6; c++)
+        {
+            byte coreIdx = (byte)(c * 2);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2), 0, (byte)(c * 2), coreIdx, 0, 0, 2, false));
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2 + 1), 0, (byte)(c * 2 + 1), coreIdx, 0, 0, 2, false));
+        }
+        for (int c = 0; c < 8; c++)
+        {
+            byte lp = (byte)(12 + c);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + lp), 0, lp, lp, 0, 0, 1, false));
+        }
+        for (int c = 0; c < 2; c++)
+        {
+            byte lp = (byte)(20 + c);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + lp), 0, lp, lp, 1, 0, 0, false));
+        }
+        return list;
+    }
+
+    private static List<RawCpuSetEntry> BuildDualCcdEntries()
+    {
+        // AMD Ryzen 9 7950X3D: 16C / 32T across 2 CCDs (LLC 0 and LLC 1), single EffClass = 0
+        var list = new List<RawCpuSetEntry>();
+        for (int c = 0; c < 16; c++)
+        {
+            byte coreIdx = (byte)(c * 2);
+            byte llc = (byte)(c < 8 ? 0 : 1);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2), 0, (byte)(c * 2), coreIdx, llc, 0, 0, false));
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2 + 1), 0, (byte)(c * 2 + 1), coreIdx, llc, 0, 0, false));
+        }
+        return list;
+    }
+
+    private static List<RawCpuSetEntry> BuildHomogeneousEntries()
+    {
+        // Standard 6C / 12T CPU (single EffClass = 0, single LLC = 0)
+        var list = new List<RawCpuSetEntry>();
+        for (int c = 0; c < 6; c++)
+        {
+            byte coreIdx = (byte)(c * 2);
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2), 0, (byte)(c * 2), coreIdx, 0, 0, 0, false));
+            list.Add(new RawCpuSetEntry((uint)(0x100 + c * 2 + 1), 0, (byte)(c * 2 + 1), coreIdx, 0, 0, 0, false));
+        }
+        return list;
+    }
+
+    [Fact]
+    public void Analyze_13700K_DetectsHybridWithPCoreSmt()
+    {
+        var topo = CpuTopologyDetector.Analyze("Intel Core i7-13700K", Build13700KEntries());
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, topo.ArchitectureKind);
+        Assert.Equal(24, topo.TotalLogicalProcessors);
+        Assert.Equal(8, topo.PCorePhysicalCount);
+        Assert.Equal(16, topo.PCoreLogicalCount);
+        Assert.Equal(8, topo.ECorePhysicalCount);
+        Assert.Equal(8, topo.ECoreLogicalCount);
+        Assert.True(topo.HasPCoreSmt);
+
+        Assert.Equal(0x0000FFFFUL, topo.ResolveMask(CorePreset.PCoresOnly));
+        Assert.Equal(0x00005555UL, topo.ResolveMask(CorePreset.PCoresPhysicalOnly));
+        Assert.Equal(0x00FF0000UL, topo.ResolveMask(CorePreset.ECoresOnly));
+        Assert.Equal(0x00FFFFFFUL, topo.ResolveMask(CorePreset.AllCores));
+
+        Assert.Contains(CorePreset.PCoresPhysicalOnly, topo.GetAvailablePresets());
+    }
+
+    [Fact]
+    public void Analyze_13900K_Detects32ThreadsCorrectly()
+    {
+        var topo = CpuTopologyDetector.Analyze("Intel Core i9-13900K", Build13900KEntries());
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, topo.ArchitectureKind);
+        Assert.Equal(32, topo.TotalLogicalProcessors);
+        Assert.Equal(8, topo.PCorePhysicalCount);
+        Assert.Equal(16, topo.PCoreLogicalCount);
+        Assert.Equal(16, topo.ECorePhysicalCount);
+        Assert.Equal(16, topo.ECoreLogicalCount);
+        Assert.Equal(0x0000FFFFUL, topo.ResolveMask(CorePreset.PCoresOnly));
+        Assert.Equal(0xFFFF0000UL, topo.ResolveMask(CorePreset.ECoresOnly));
+        Assert.Equal(0xFFFFFFFFUL, topo.ResolveMask(CorePreset.AllCores));
+    }
+
+    [Fact]
+    public void Analyze_LunarLake_DetectsHybridWithoutSmt()
+    {
+        var topo = CpuTopologyDetector.Analyze("Intel Core Ultra 7 258V", BuildLunarLakeEntries());
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, topo.ArchitectureKind);
+        Assert.Equal(8, topo.TotalLogicalProcessors);
+        Assert.Equal(4, topo.PCorePhysicalCount);
+        Assert.Equal(4, topo.PCoreLogicalCount);
+        Assert.Equal(4, topo.ECorePhysicalCount);
+        Assert.Equal(4, topo.ECoreLogicalCount);
+        Assert.False(topo.HasPCoreSmt);
+        Assert.False(topo.HasAnySmt);
+
+        Assert.Equal(0x0FUL, topo.ResolveMask(CorePreset.PCoresOnly));
+        Assert.Equal(0xF0UL, topo.ResolveMask(CorePreset.ECoresOnly));
+        Assert.DoesNotContain(CorePreset.PCoresPhysicalOnly, topo.GetAvailablePresets());
+    }
+
+    [Fact]
+    public void Analyze_MeteorLake_DetectsThreeEfficiencyTiers()
+    {
+        var topo = CpuTopologyDetector.Analyze("Intel Core Ultra 7 155H", BuildMeteorLakeEntries());
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, topo.ArchitectureKind);
+        Assert.Equal(22, topo.TotalLogicalProcessors);
+        Assert.Equal(6, topo.PCorePhysicalCount);
+        Assert.Equal(12, topo.PCoreLogicalCount);
+        Assert.Equal(8, topo.ECorePhysicalCount);
+        Assert.Equal(2, topo.LpECorePhysicalCount);
+        Assert.True(topo.HasLpECores);
+
+        ulong lpEMask = topo.ResolveMask(CorePreset.LpECoresOnly);
+        Assert.Equal(2, CpuTopology.PopCount(lpEMask));
+        Assert.Equal(10, CpuTopology.PopCount(topo.ResolveMask(CorePreset.ECoresOnly)));
+        Assert.Contains(CorePreset.LpECoresOnly, topo.GetAvailablePresets());
+    }
+
+    [Fact]
+    public void Analyze_AmdDualCcd_DetectsMultiCcd()
+    {
+        var topo = CpuTopologyDetector.Analyze("AMD Ryzen 9 7950X3D", BuildDualCcdEntries());
+
+        Assert.Equal(CpuArchitectureKind.MultiCcd, topo.ArchitectureKind);
+        Assert.Equal(2, topo.CcdCount);
+        Assert.Equal(0x0000FFFFUL, topo.ResolveMask(CorePreset.Ccd0Only));
+        Assert.Equal(0xFFFF0000UL, topo.ResolveMask(CorePreset.Ccd1Only));
+        Assert.Contains(CorePreset.Ccd0Only, topo.GetAvailablePresets());
+        Assert.Contains(CorePreset.Ccd1Only, topo.GetAvailablePresets());
+    }
+
+    [Fact]
+    public void Analyze_HomogeneousCpu_FlagsNonHybrid()
+    {
+        var topo = CpuTopologyDetector.Analyze("Intel Core i5-10400", BuildHomogeneousEntries());
+
+        Assert.Equal(CpuArchitectureKind.Homogeneous, topo.ArchitectureKind);
+        Assert.Equal(6, topo.TotalPhysicalCores);
+        Assert.Equal(12, topo.TotalLogicalProcessors);
+        var presets = topo.GetAvailablePresets();
+        Assert.DoesNotContain(CorePreset.PCoresOnly, presets);
+        Assert.DoesNotContain(CorePreset.ECoresOnly, presets);
+        Assert.Contains(CorePreset.PhysicalOnly, presets);
+        Assert.Contains(CorePreset.AllCores, presets);
+    }
+
+    [Fact]
+    public void Detect_LiveHostMachine_MatchesExpected13700K()
+    {
+        var live = CpuTopologyDetector.Detect();
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, live.ArchitectureKind);
+        Assert.Equal(24, live.TotalLogicalProcessors);
+        Assert.Equal(8, live.PCorePhysicalCount);
+        Assert.Equal(16, live.PCoreLogicalCount);
+        Assert.Equal(8, live.ECorePhysicalCount);
+        Assert.Equal(8, live.ECoreLogicalCount);
+        Assert.True(live.HasPCoreSmt);
+    }
+}

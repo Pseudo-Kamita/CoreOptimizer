@@ -1,0 +1,324 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+using Xunit;
+
+namespace CoreOptimizer.Tests;
+
+public sealed class UiRegressionTests
+{
+    private static readonly XNamespace WpfNs = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+    private static readonly XNamespace XamlNs = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "CoreOptimizer.sln")))
+            {
+                return dir.FullName;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new InvalidOperationException("Could not locate CoreOptimizer.sln from test base directory.");
+    }
+
+    [Fact]
+    public void ImplicitTextBlockStyleDoesNotOverrideForegroundAndButtonsPropagateIt()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+
+        XElement implicitTextBlock = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => s.Attribute(XamlNs + "Key") is null && (string?)s.Attribute("TargetType") == "TextBlock");
+
+        bool hasForegroundSetter = implicitTextBlock.Elements(WpfNs + "Setter")
+            .Any(setter => string.Equals((string?)setter.Attribute("Property"), "Foreground", StringComparison.Ordinal));
+        Assert.False(hasForegroundSetter, "Implicit TextBlock style must not hardcode Foreground so button/pill Foreground inheritance works.");
+
+        foreach (string styleKey in new[] { "BaseButtonStyle", "PrimaryButtonStyle", "DangerButtonStyle", "NavTabStyle", "OptionPillStyle" })
+        {
+            XElement style = themeDoc.Descendants(WpfNs + "Style")
+                .Single(s => (string?)s.Attribute(XamlNs + "Key") == styleKey);
+            XElement presenter = style.Descendants(WpfNs + "ContentPresenter").First();
+            Assert.Equal("{TemplateBinding Foreground}", (string?)presenter.Attribute("TextElement.Foreground"));
+        }
+
+        foreach (string windowRelPath in new[]
+        {
+            Path.Combine("src", "CoreOptimizer.App", "MainWindow.xaml"),
+            Path.Combine("src", "CoreOptimizer.App", "Views", "AdvancedCoreDialog.xaml"),
+            Path.Combine("src", "CoreOptimizer.App", "Views", "HomogeneousCpuNoticeDialog.xaml"),
+        })
+        {
+            var winDoc = XDocument.Load(Path.Combine(root, windowRelPath));
+            Assert.Equal("{DynamicResource BrushTextPrimary}", (string?)winDoc.Root?.Attribute("Foreground"));
+        }
+    }
+
+    [Fact]
+    public void AdaptiveTextBoxAvoidsDoublePaddingOnOuterBorder()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+
+        XElement textBoxStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveTextBoxStyle");
+
+        XElement? verticalAlignSetter = textBoxStyle.Elements(WpfNs + "Setter")
+            .FirstOrDefault(s => (string?)s.Attribute("Property") == "VerticalContentAlignment");
+        Assert.Equal("Center", (string?)verticalAlignSetter?.Attribute("Value"));
+
+        XElement outerBorder = textBoxStyle.Descendants(WpfNs + "Border")
+            .Single(b => (string?)b.Attribute(XamlNs + "Name") == "Bd");
+        Assert.Null(outerBorder.Attribute("Padding"));
+
+        XElement contentHost = textBoxStyle.Descendants(WpfNs + "ScrollViewer")
+            .Single(sv => (string?)sv.Attribute(XamlNs + "Name") == "PART_ContentHost");
+        Assert.Equal("0", (string?)contentHost.Attribute("Margin"));
+        Assert.Equal("Center", (string?)contentHost.Attribute("VerticalAlignment"));
+    }
+
+    [Fact]
+    public void ComboBoxesUseLabeledOptionTemplateInsteadOfDisplayMemberPath()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+
+        XElement comboItemStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveComboBoxItemStyle");
+        Assert.Contains(
+            comboItemStyle.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "FocusVisualStyle" && (string?)s.Attribute("Value") == "{x:Null}");
+
+        XElement comboStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveComboBoxStyle");
+        XElement comboPresenter = comboStyle.Descendants(WpfNs + "ContentPresenter").First();
+        Assert.Equal("{TemplateBinding SelectionBoxItemTemplate}", (string?)comboPresenter.Attribute("ContentTemplate"));
+        Assert.Equal("{TemplateBinding ItemTemplateSelector}", (string?)comboPresenter.Attribute("ContentTemplateSelector"));
+
+        XElement? template = mainDoc.Descendants(WpfNs + "DataTemplate")
+            .FirstOrDefault(dt => (string?)dt.Attribute(XamlNs + "Key") == "LabeledOptionTemplate");
+        Assert.NotNull(template);
+
+        var comboBoxes = mainDoc.Descendants(WpfNs + "ComboBox").ToList();
+        Assert.Equal(3, comboBoxes.Count);
+        foreach (XElement combo in comboBoxes)
+        {
+            Assert.Null(combo.Attribute("DisplayMemberPath"));
+            Assert.Equal("{StaticResource LabeledOptionTemplate}", (string?)combo.Attribute("ItemTemplate"));
+        }
+
+        string itemViewModelsText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "ViewModels", "ItemViewModels.cs"));
+        Assert.Equal(2, itemViewModelsText.Split("public override string ToString() => Label;", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public void LightThemeUsesSofterAccentBlueWithWhiteForeground()
+    {
+        string root = FindRepoRoot();
+        var lightDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Colors.Light.xaml"));
+
+        var brushes = lightDoc.Descendants(WpfNs + "SolidColorBrush")
+            .ToDictionary(b => (string)b.Attribute(XamlNs + "Key")!, b => (string)b.Attribute("Color")!);
+
+        Assert.Equal("#2B74D8", brushes["BrushAccent"]);
+        Assert.Equal("#1E5FC2", brushes["BrushAccentHover"]);
+        Assert.Equal("#FFFFFF", brushes["BrushAccentForeground"]);
+        Assert.Equal("#1D5BB8", brushes["BrushAccentText"]);
+    }
+
+    [Fact]
+    public void SettingsAndDeveloperScrollViewersAddRightMarginWhenScrollbarVisible()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+
+        XElement scrollStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveScrollViewerStyle");
+        XElement visibleTrigger = scrollStyle.Descendants(WpfNs + "Trigger")
+            .Single(t => (string?)t.Attribute("Property") == "ComputedVerticalScrollBarVisibility" && (string?)t.Attribute("Value") == "Visible");
+        Assert.Contains(
+            visibleTrigger.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "Padding" && (string?)s.Attribute("Value") == "0,0,12,0");
+
+        var tabScrollViewers = mainDoc.Descendants(WpfNs + "ScrollViewer")
+            .Where(sv =>
+            {
+                string vis = (string?)sv.Attribute("Visibility") ?? string.Empty;
+                return vis.Contains("ConverterParameter=2", StringComparison.Ordinal) ||
+                       vis.Contains("ConverterParameter=3", StringComparison.Ordinal);
+            })
+            .ToList();
+
+        Assert.Equal(2, tabScrollViewers.Count);
+        foreach (XElement sv in tabScrollViewers)
+        {
+            Assert.Equal("{StaticResource AdaptiveScrollViewerStyle}", (string?)sv.Attribute("Style"));
+        }
+    }
+
+    [Fact]
+    public void HeaderUsesLargerTypographyAndStacksCpuPillBelowBrandRow()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        XNamespace sysNs = "clr-namespace:System;assembly=mscorlib";
+
+        XElement brandSize = themeDoc.Descendants(sysNs + "Double")
+            .Single(d => (string?)d.Attribute(XamlNs + "Key") == "FontSizeBrand");
+        Assert.Equal("24.0", brandSize.Value);
+
+        string themeServiceText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "Services", "ThemeService.cs"));
+        Assert.Contains("res[\"FontSizeBrand\"]", themeServiceText, StringComparison.Ordinal);
+
+        Assert.Equal("True", (string?)mainDoc.Root?.Attribute("UseLayoutRounding"));
+
+        XElement brandPanel = mainDoc.Descendants(WpfNs + "StackPanel")
+            .Single(sp => (string?)sp.Attribute(XamlNs + "Name") == "HeaderBrandPanel");
+        var brandChildren = brandPanel.Elements().ToList();
+        Assert.Equal(2, brandChildren.Count);
+        Assert.Equal("HeaderTitleRow", (string?)brandChildren[0].Attribute(XamlNs + "Name"));
+        Assert.Equal("HeaderCpuPill", (string?)brandChildren[1].Attribute(XamlNs + "Name"));
+
+        XElement appTitleText = brandChildren[0].Descendants(WpfNs + "TextBlock")
+            .Single(tb => (string?)tb.Attribute("Text") == "{DynamicResource AppTitle}");
+        Assert.Equal("{DynamicResource FontSizeBrand}", (string?)appTitleText.Attribute("FontSize"));
+
+        XElement adminText = mainDoc.Descendants(WpfNs + "TextBlock")
+            .Single(tb => (string?)tb.Attribute("Text") == "{Binding AdminButtonText}");
+        Assert.Equal("{DynamicResource FontSizeMd}", (string?)adminText.Attribute("FontSize"));
+
+        var langPills = mainDoc.Descendants(WpfNs + "RadioButton")
+            .Where(rb => (string?)rb.Attribute("GroupName") == "HeaderLang")
+            .ToList();
+        Assert.Equal(2, langPills.Count);
+        foreach (XElement pill in langPills)
+        {
+            Assert.Equal("{DynamicResource FontSizeMd}", (string?)pill.Attribute("FontSize"));
+        }
+    }
+
+    [Fact]
+    public void AboutAndDesignPrincipleSectionsRenderHyphenatedBulletLines()
+    {
+        string root = FindRepoRoot();
+        XNamespace sysNs = "clr-namespace:System;assembly=mscorlib";
+
+        foreach (string langFile in new[] { "Strings.ko.xaml", "Strings.en.xaml" })
+        {
+            var dict = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", langFile));
+            var strings = dict.Descendants(sysNs + "String")
+                .ToDictionary(el => (string)el.Attribute(XamlNs + "Key")!, el => el);
+
+            Assert.Equal("preserve", (string?)strings["NoticeHomogeneousBody"].Attribute(XNamespace.Xml + "space"));
+            Assert.Equal("preserve", (string?)strings["SettingsAboutBody"].Attribute(XNamespace.Xml + "space"));
+            Assert.True(strings.ContainsKey("SettingsAboutHeader"));
+            for (int i = 1; i <= 4; i++)
+            {
+                Assert.True(strings.ContainsKey($"SettingsAboutBullet{i}"));
+            }
+        }
+
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        XElement? bulletTemplate = mainDoc.Descendants(WpfNs + "ControlTemplate")
+            .FirstOrDefault(ct => (string?)ct.Attribute(XamlNs + "Key") == "AboutBulletListTemplate");
+        Assert.NotNull(bulletTemplate);
+
+        var bulletHosts = mainDoc.Descendants(WpfNs + "ContentControl")
+            .Where(cc => (string?)cc.Attribute("Template") == "{StaticResource AboutBulletListTemplate}")
+            .ToList();
+        Assert.Equal(2, bulletHosts.Count);
+    }
+
+    [Fact]
+    public void SettingsDimsAdminDescriptionAlignsHeaderAndExposesHistoryWindowControls()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        XNamespace sysNs = "clr-namespace:System;assembly=mscorlib";
+        XNamespace ctrlNs = "clr-namespace:CoreOptimizer.App.Controls";
+
+        XElement checkBoxStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveCheckBoxStyle");
+        Assert.Contains(
+            checkBoxStyle.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "FocusVisualStyle" && (string?)s.Attribute("Value") == "{x:Null}");
+
+        XElement scrollStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveScrollViewerStyle");
+        Assert.Contains(
+            scrollStyle.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "Focusable" && (string?)s.Attribute("Value") == "False");
+
+        XElement adminDesc = mainDoc.Descendants(WpfNs + "TextBlock")
+            .Single(tb => (string?)tb.Attribute(XamlNs + "Name") == "AutostartAdminDescText");
+        Assert.Equal("{Binding AutostartEnabled}", (string?)adminDesc.Attribute("IsEnabled"));
+        XElement disabledTrigger = adminDesc.Descendants(WpfNs + "Trigger")
+            .Single(t => (string?)t.Attribute("Property") == "IsEnabled" && (string?)t.Attribute("Value") == "False");
+        Assert.Contains(
+            disabledTrigger.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "Opacity" && (string?)s.Attribute("Value") == "0.45");
+
+        XElement titleRow = mainDoc.Descendants(WpfNs + "StackPanel")
+            .Single(sp => (string?)sp.Attribute(XamlNs + "Name") == "HeaderTitleRow");
+        XElement subtitle = titleRow.Descendants(WpfNs + "TextBlock")
+            .Single(tb => (string?)tb.Attribute("Text") == "{DynamicResource AppSubtitle}");
+        Assert.Equal("Center", (string?)subtitle.Attribute("VerticalAlignment"));
+        Assert.Equal("10,0,0,0", (string?)subtitle.Attribute("Margin"));
+
+        var sparklines = mainDoc.Descendants(ctrlNs + "CoreSparklineControl").ToList();
+        Assert.Equal(2, sparklines.Count);
+        Assert.Equal("{Binding MonitorHistorySeconds}", (string?)sparklines[0].Attribute("Capacity"));
+        Assert.Equal(
+            "{Binding DataContext.MonitorHistorySeconds, RelativeSource={RelativeSource AncestorType=Window}}",
+            (string?)sparklines[1].Attribute("Capacity"));
+
+        var historyRadios = mainDoc.Descendants(WpfNs + "RadioButton")
+            .Where(rb => (string?)rb.Attribute("GroupName") == "MonitorHistoryGroup")
+            .ToList();
+        Assert.Equal(3, historyRadios.Count);
+        Assert.Equal("{Binding IsMonitorHistory30, Mode=TwoWay}", (string?)historyRadios[0].Attribute("IsChecked"));
+        Assert.Equal("{Binding IsMonitorHistory45, Mode=TwoWay}", (string?)historyRadios[1].Attribute("IsChecked"));
+        Assert.Equal("{Binding IsMonitorHistory60, Mode=TwoWay}", (string?)historyRadios[2].Attribute("IsChecked"));
+
+        var ko = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Strings.ko.xaml"))
+            .Descendants(sysNs + "String")
+            .ToDictionary(el => (string)el.Attribute(XamlNs + "Key")!, el => el.Value);
+        var en = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Strings.en.xaml"))
+            .Descendants(sysNs + "String")
+            .ToDictionary(el => (string)el.Attribute(XamlNs + "Key")!, el => el.Value);
+
+        Assert.Equal("리프레시 주기", ko["SettingsPollingSection"]);
+        Assert.Equal("Refresh Rate", en["SettingsPollingSection"]);
+        Assert.Equal("절전 (2000ms)", ko["SettingsPollingLight"]);
+        Assert.Equal("Power Saving (2000ms)", en["SettingsPollingLight"]);
+        Assert.DoesNotContain("45", ko["MonitorOverviewTitle"], StringComparison.Ordinal);
+        Assert.DoesNotContain("45", ko["MonitorThreadsHeader"], StringComparison.Ordinal);
+        Assert.DoesNotContain("45", en["MonitorOverviewTitle"], StringComparison.Ordinal);
+        Assert.DoesNotContain("45", en["MonitorThreadsHeader"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DeveloperInfoUsesRealRepositoryAndHidesEmptyWebsiteRow()
+    {
+        string root = FindRepoRoot();
+        string devInfoText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "DeveloperInfo.cs"));
+        Assert.Contains("https://github.com/Pseudo-Kamita/CoreOptimizer", devInfoText, StringComparison.Ordinal);
+        Assert.Contains("dlim0903@outlook.com", devInfoText, StringComparison.Ordinal);
+
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        XElement websiteValue = mainDoc.Descendants(WpfNs + "TextBlock")
+            .Single(tb => (string?)tb.Attribute("Text") == "{Binding WebsiteUrl}");
+        XElement websiteCard = websiteValue.Ancestors(WpfNs + "Border").First();
+        Assert.Equal("{Binding HasWebsiteUrl, Converter={StaticResource BoolToVis}}", (string?)websiteCard.Attribute("Visibility"));
+    }
+}

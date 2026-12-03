@@ -1,0 +1,12 @@
+Third-Party Software and Font Notices
+======================================
+
+1. NanumSquare_ac (나눔스퀘어_ac)
+   Copyright (c) 2016, NAVER Corporation (https://www.navercorp.com),
+   with Reserved Font Name "Nanum".
+   Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+   Official page: https://hangeul.naver.com/font
+   Embedded files:
+   - src/CoreOptimizer.App/Assets/Fonts/NanumSquare_acR.ttf
+   - src/CoreOptimizer.App/Assets/Fonts/NanumSquare_acB.ttf
+   - src/CoreOptimizer.App/Assets/Fonts/NanumSquare_acEB.ttf

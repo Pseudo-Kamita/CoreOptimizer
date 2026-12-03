@@ -1,0 +1,184 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="AppTitle">Core Optimizer</sys:String>
+    <sys:String x:Key="AppByline">by Wook</sys:String>
+    <sys:String x:Key="AppSubtitle">하이브리드 CPU 코어 관리자</sys:String>
+
+    <sys:String x:Key="NavPrograms">프로그램 관리</sys:String>
+    <sys:String x:Key="NavMonitor">CPU 모니터</sys:String>
+    <sys:String x:Key="NavSettings">설정</sys:String>
+    <sys:String x:Key="NavDeveloper">개발자 정보</sys:String>
+
+    <sys:String x:Key="BtnRestartAsAdmin">관리자 권한 전환</sys:String>
+    <sys:String x:Key="BtnDropAdmin">관리자 권한 해제</sys:String>
+    <sys:String x:Key="TooltipIsAdmin">현재 관리자 권한이 설정된 상태입니다. 클릭하면 일반 권한으로 다시 시작합니다.</sys:String>
+    <sys:String x:Key="TooltipNotAdmin">현재 관리자 권한이 없습니다. 클릭하면 관리자 권한으로 다시 시작합니다.</sys:String>
+    <sys:String x:Key="LangKorean">한국어</sys:String>
+    <sys:String x:Key="LangEnglish">English</sys:String>
+
+    <sys:String x:Key="NoticeHomogeneousTitle">일반 범용 CPU 안내</sys:String>
+    <sys:String x:Key="NoticeHomogeneousBody" xml:space="preserve">감지된 CPU({0})는 Intel P+E 하이브리드 구조나 AMD 듀얼 CCD 구조를 채택하지 않은 일반 범용 CPU입니다.&#x0a;&#x0a;코어 지정 기능은 정상적으로 사용할 수 있지만, 이를 통해 얻을 수 있는 성능 이익은 매우 제한적입니다.</sys:String>
+    <sys:String x:Key="NoticeHomogeneousBanner">감지된 CPU는 P+E 또는 듀얼 CCD 구조가 아닌 일반 범용 CPU입니다. 코어 제한을 통한 성능 이익이 매우 제한적일 수 있습니다.</sys:String>
+    <sys:String x:Key="CheckDontShowAgain">다시 표시하지 않기</sys:String>
+    <sys:String x:Key="BtnUnderstand">확인</sys:String>
+    <sys:String x:Key="BtnDismiss">닫기</sys:String>
+
+    <sys:String x:Key="OptInInfoBanner">사용자가 직접 저장한 프로그램에만 지정한 코어가 적용됩니다. 설정하지 않은 앱과 Windows 전원 모드는 건드리지 않습니다.</sys:String>
+    <sys:String x:Key="HeaderRunningPrograms">실행 중인 프로그램 (미설정)</sys:String>
+    <sys:String x:Key="HeaderSavedPrograms">설정 저장된 프로그램</sys:String>
+    <sys:String x:Key="PlaceholderSearchRunning">프로그램 이름 검색 (예: chrome, game)...</sys:String>
+    <sys:String x:Key="SortByName">정렬: 이름순</sys:String>
+    <sys:String x:Key="SortByMemory">정렬: 메모리 순</sys:String>
+    <sys:String x:Key="SortByCpu">정렬: CPU 사용량 순</sys:String>
+    <sys:String x:Key="SortByGpu">정렬: GPU 사용량 순</sys:String>
+    <sys:String x:Key="CheckShowSystemProcesses">시스템 프로세스 표시</sys:String>
+    <sys:String x:Key="BtnRefresh">새로고침</sys:String>
+    <sys:String x:Key="BtnAddExeManually">+ 프로그램 직접 추가 (.exe)</sys:String>
+
+    <sys:String x:Key="ColEnabled">사용</sys:String>
+    <sys:String x:Key="ColAppName">프로그램</sys:String>
+    <sys:String x:Key="ColInstances">프로세스</sys:String>
+    <sys:String x:Key="ColCpu">CPU</sys:String>
+    <sys:String x:Key="ColGpu">GPU</sys:String>
+    <sys:String x:Key="ColMemory">메모리</sys:String>
+    <sys:String x:Key="ColCoreConfig">코어 설정</sys:String>
+    <sys:String x:Key="ColStatus">상태</sys:String>
+    <sys:String x:Key="ColActions">동작</sys:String>
+
+    <sys:String x:Key="BtnAdvanced">고급</sys:String>
+    <sys:String x:Key="BtnSave">저장</sys:String>
+    <sys:String x:Key="BtnDelete">삭제</sys:String>
+
+    <sys:String x:Key="StatusApplied">적용됨</sys:String>
+    <sys:String x:Key="StatusNeedsAdmin">권한 필요</sys:String>
+    <sys:String x:Key="StatusNotRunning">미실행</sys:String>
+    <sys:String x:Key="StatusDisabled">비활성</sys:String>
+    <sys:String x:Key="StatusError">실패</sys:String>
+
+    <sys:String x:Key="EmptyRunningTitle">표시할 미설정 실행 프로그램이 없습니다.</sys:String>
+    <sys:String x:Key="EmptyRunningSubtitle">검색어를 지우거나 '시스템 프로세스 표시'를 켜보세요.</sys:String>
+    <sys:String x:Key="EmptySavedTitle">아직 저장된 프로그램 규칙이 없습니다.</sys:String>
+    <sys:String x:Key="EmptySavedSubtitle">위 목록에서 원하는 프로그램의 코어를 고른 뒤 [저장]을 누르면 이곳으로 이동하여 재부팅 후에도 자동 적용됩니다.</sys:String>
+
+    <sys:String x:Key="ToastRuleSaved">'{0}' 설정이 저장되어 즉시 적용되었습니다.</sys:String>
+    <sys:String x:Key="ToastRuleDeleted">'{0}' 규칙이 삭제되고 기본 코어로 복원되었습니다.</sys:String>
+    <sys:String x:Key="ToastRuleEnabled">'{0}' 규칙을 활성화했습니다.</sys:String>
+    <sys:String x:Key="ToastRuleDisabled">'{0}' 규칙을 비활성화하고 기본 코어로 복원했습니다.</sys:String>
+    <sys:String x:Key="ToastCopied">클립보드에 복사되었습니다: {0}</sys:String>
+
+    <sys:String x:Key="FilterOpenExeTitle">실행 파일(.exe) 선택</sys:String>
+    <sys:String x:Key="FilterOpenExeFilter">실행 파일 (*.exe)|*.exe</sys:String>
+
+    <sys:String x:Key="PresetPCoresOnly">P-코어만</sys:String>
+    <sys:String x:Key="PresetPCoresPhysicalOnly">P-코어 물리만 (No-HT)</sys:String>
+    <sys:String x:Key="PresetECoresOnly">E-코어만</sys:String>
+    <sys:String x:Key="PresetLpECoresOnly">저전력 E-코어만 (LP-E)</sys:String>
+    <sys:String x:Key="PresetCcd0Only">CCD 0만</sys:String>
+    <sys:String x:Key="PresetCcd1Only">CCD 1만</sys:String>
+    <sys:String x:Key="PresetPhysicalOnly">물리 코어만 (No-SMT)</sys:String>
+    <sys:String x:Key="PresetAllCores">전체 코어</sys:String>
+    <sys:String x:Key="PresetCustom">사용자 지정</sys:String>
+    <sys:String x:Key="CoreCountFormat">{0}개 코어</sys:String>
+
+    <sys:String x:Key="AdvDialogTitle">고급 코어 및 세부 설정</sys:String>
+    <sys:String x:Key="AdvDialogSubtitle">원하는 논리 코어를 개별 선택하거나 빠른 선택 버튼을 누른 뒤 [저장]하세요.</sys:String>
+    <sys:String x:Key="AdvQuickSelectLabel">빠른 선택</sys:String>
+    <sys:String x:Key="BtnSelectAll">전체 선택</sys:String>
+    <sys:String x:Key="BtnClearAll">선택 해제</sys:String>
+    <sys:String x:Key="AdvSelectedCoresLabel">선택된 코어</sys:String>
+    <sys:String x:Key="AdvErrorNoCores">최소 1개 이상의 코어를 선택해야 저장할 수 있습니다.</sys:String>
+    <sys:String x:Key="AdvOptionsHeader">추가 옵션 (선택 사항)</sys:String>
+    <sys:String x:Key="AdvModeLabel">코어 적용 방식</sys:String>
+    <sys:String x:Key="AdvModeHard">강제 고정 (Hard Affinity — 지정 코어만 사용)</sys:String>
+    <sys:String x:Key="AdvModeSoft">소프트 선호 (CPU Sets — Windows 스케줄러 우선 배치)</sys:String>
+    <sys:String x:Key="AdvPriorityLabel">CPU 우선순위</sys:String>
+    <sys:String x:Key="AdvEcoQoSLabel">효율성 모드 (EcoQoS)</sys:String>
+    <sys:String x:Key="OptUnchanged">변경 안 함 (기본)</sys:String>
+    <sys:String x:Key="OptEnable">켜기</sys:String>
+    <sys:String x:Key="OptDisable">끄기</sys:String>
+    <sys:String x:Key="PriorityIdle">낮음 (Idle)</sys:String>
+    <sys:String x:Key="PriorityBelowNormal">보통 이하</sys:String>
+    <sys:String x:Key="PriorityNormal">보통</sys:String>
+    <sys:String x:Key="PriorityAboveNormal">보통 이상</sys:String>
+    <sys:String x:Key="PriorityHigh">높음</sys:String>
+    <sys:String x:Key="BtnCancel">취소</sys:String>
+
+    <sys:String x:Key="GroupPCores">P-코어 (고성능)</sys:String>
+    <sys:String x:Key="GroupECores">E-코어 (고효율)</sys:String>
+    <sys:String x:Key="GroupLpECores">LP E-코어 (초저전력)</sys:String>
+    <sys:String x:Key="GroupStandardCores">CPU 코어</sys:String>
+
+    <sys:String x:Key="MonitorTotalCpu">전체 CPU 사용률</sys:String>
+    <sys:String x:Key="MonitorPCoreAvg">P-코어 평균</sys:String>
+    <sys:String x:Key="MonitorECoreAvg">E-코어 평균</sys:String>
+    <sys:String x:Key="MonitorLpECoreAvg">LP E-코어 평균</sys:String>
+    <sys:String x:Key="MonitorActiveParked">활성 / 절전(Parked)</sys:String>
+    <sys:String x:Key="MonitorArchitecture">감지된 구조</sys:String>
+    <sys:String x:Key="MonitorOverviewTitle">최근 CPU 사용량 추이</sys:String>
+    <sys:String x:Key="MonitorWindowBadgeFormat">{0}초</sys:String>
+    <sys:String x:Key="MonitorThreadsHeader">논리 코어별 실시간 그래프</sys:String>
+    <sys:String x:Key="MonitorParkedTag">절전</sys:String>
+
+    <sys:String x:Key="ArchHybrid">하이브리드 (P+E)</sys:String>
+    <sys:String x:Key="ArchMultiCcd">멀티 CCD</sys:String>
+    <sys:String x:Key="ArchHomogeneous">일반 범용</sys:String>
+
+    <sys:String x:Key="SettingsStartupSection">시작 및 동작 설정</sys:String>
+    <sys:String x:Key="SettingsAutostartCheck">Windows 시작 시 자동 실행 (트레이로 최소화 시작)</sys:String>
+    <sys:String x:Key="SettingsAutostartDesc">체크 해제 시 컴퓨터를 켤 때 실행되지 않으며, 원할 때만 직접 실행하여 사용할 수 있습니다.</sys:String>
+    <sys:String x:Key="SettingsAutostartAdminCheck">관리자 권한으로 자동 실행 (UAC 팝업 없이 모든 프로그램 제어)</sys:String>
+    <sys:String x:Key="SettingsAutostartAdminDesc">노트북 배터리 모드에서도 실행되도록 작업 스케줄러에 등록합니다. 최초 설정 시 관리자 승인 1회가 필요합니다.</sys:String>
+    <sys:String x:Key="SettingsMinimizeToTray">창 닫기(X) 시 종료하지 않고 시스템 트레이로 최소화</sys:String>
+    <sys:String x:Key="SettingsThemeSection">화면 테마 (Appearance)</sys:String>
+    <sys:String x:Key="SettingsThemeDesc">Windows 기본 라이트/다크 설정을 따르거나 원하는 테마를 직접 선택할 수 있습니다.</sys:String>
+    <sys:String x:Key="ThemeSystem">시스템 설정</sys:String>
+    <sys:String x:Key="ThemeLight">라이트 모드</sys:String>
+    <sys:String x:Key="ThemeDark">다크 모드</sys:String>
+    <sys:String x:Key="SettingsScaleSection">글꼴 크기 (UI 배율)</sys:String>
+    <sys:String x:Key="SettingsScaleDesc">슬라이더를 드래그해 앱 전체 글꼴 크기를 80%~120% 범위에서 실시간으로 조절할 수 있습니다.</sys:String>
+    <sys:String x:Key="BtnResetScale">100% 초기화</sys:String>
+    <sys:String x:Key="SettingsLanguageSection">언어 설정 (Language)</sys:String>
+    <sys:String x:Key="SettingsPollingSection">리프레시 주기</sys:String>
+    <sys:String x:Key="SettingsPollingDesc">새로 실행된 프로그램에 저장된 코어 설정을 자동으로 적용할 때까지의 확인 주기입니다.</sys:String>
+    <sys:String x:Key="SettingsPollingFast">빠름 (500ms)</sys:String>
+    <sys:String x:Key="SettingsPollingBalanced">권장 (1000ms)</sys:String>
+    <sys:String x:Key="SettingsPollingLight">절전 (2000ms)</sys:String>
+    <sys:String x:Key="SettingsMonitorHistorySection">CPU 사용량 추이 표시 구간</sys:String>
+    <sys:String x:Key="SettingsMonitorHistoryDesc">CPU 모니터 탭 그래프에 표시할 최근 기록 길이를 선택합니다. 구간을 변경하면 기존 그래프 기록이 초기화됩니다.</sys:String>
+    <sys:String x:Key="SettingsMonitorHistory30">30초</sys:String>
+    <sys:String x:Key="SettingsMonitorHistory45">45초 (기본)</sys:String>
+    <sys:String x:Key="SettingsMonitorHistory60">60초</sys:String>
+    <sys:String x:Key="SettingsBackupSection">설정 백업 및 공유</sys:String>
+    <sys:String x:Key="BtnOpenConfigFolder">설정 파일 폴더 열기</sys:String>
+    <sys:String x:Key="BtnExportConfig">설정 내보내기 (.json)</sys:String>
+    <sys:String x:Key="BtnImportConfig">설정 가져오기 (.json)</sys:String>
+    <sys:String x:Key="ToastExportSuccess">설정을 파일로 내보냈습니다.</sys:String>
+    <sys:String x:Key="ToastImportSuccess">설정을 성공적으로 불러왔습니다.</sys:String>
+    <sys:String x:Key="ToastActionFailed">작업을 완료하지 못했습니다: {0}</sys:String>
+    <sys:String x:Key="ToastAutostartUpdated">자동 시작 설정이 업데이트되었습니다.</sys:String>
+    <sys:String x:Key="SettingsAboutSection">정보 및 기술 안내</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.0 by Wook (MIT 오픈소스)&#x0a;- 유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.&#x0a;- 사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.&#x0a;- Windows 전원 모드를 임의로 변경하지 않습니다.&#x0a;- 커널 레벨 안티치트(Vanguard, EAC 등)가 적용된 게임은 보안 정책상 코어 변경이 제한될 수 있습니다.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.0 by Wook (MIT 오픈소스)</sys:String>
+    <sys:String x:Key="SettingsAboutBullet1">유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.</sys:String>
+    <sys:String x:Key="SettingsAboutBullet2">사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.</sys:String>
+    <sys:String x:Key="SettingsAboutBullet3">Windows 전원 모드를 임의로 변경하지 않습니다.</sys:String>
+    <sys:String x:Key="SettingsAboutBullet4">커널 레벨 안티치트(Vanguard, EAC 등)가 적용된 게임은 보안 정책상 코어 변경이 제한될 수 있습니다.</sys:String>
+
+    <sys:String x:Key="DevHeroSummary">Intel 하이브리드(P+E) 및 AMD 듀얼 CCD CPU 환경에서 사용자가 지정한 프로그램에만 원하는 코어를 간편하게 할당하고, 재시작 이후에도 설정을 자동으로 유지하는 경량 오픈소스 유틸리티입니다. 실시간 코어별 사용률 모니터링과 프로세스별 세부 코어·우선순위·효율성 모드(EcoQoS) 제어를 지원합니다.</sys:String>
+    <sys:String x:Key="DevContactSection">개발자 연락처 및 링크</sys:String>
+    <sys:String x:Key="DevNameLabel">개발자</sys:String>
+    <sys:String x:Key="DevFullName">임동욱</sys:String>
+    <sys:String x:Key="DevGitHubLabel">GitHub</sys:String>
+    <sys:String x:Key="DevEmailLabel">이메일</sys:String>
+    <sys:String x:Key="DevWebsiteLabel">웹사이트</sys:String>
+    <sys:String x:Key="BtnOpenLink">열기</sys:String>
+    <sys:String x:Key="BtnCopy">복사</sys:String>
+    <sys:String x:Key="DevTechNotesSection">설계 원칙 및 오픈소스 라이선스</sys:String>
+
+    <sys:String x:Key="TrayOpen">Core Optimizer 열기</sys:String>
+    <sys:String x:Key="TrayActiveRules">활성 규칙: {0}개</sys:String>
+    <sys:String x:Key="TrayExit">종료</sys:String>
+
+</ResourceDictionary>

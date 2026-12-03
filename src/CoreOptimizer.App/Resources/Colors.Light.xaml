@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="BrushBgWindow" Color="#F3F3F3" />
+    <SolidColorBrush x:Key="BrushBgCard" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushBgElevated" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="BrushBgHover" Color="#EFF2F6" />
+    <SolidColorBrush x:Key="BrushBgSubtleChip" Color="#E9EEF4" />
+    <SolidColorBrush x:Key="BrushBorderSubtle" Color="#E2E6EC" />
+    <SolidColorBrush x:Key="BrushBorderStrong" Color="#CBD5E1" />
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="BrushTextPrimary" Color="#18181B" />
+    <SolidColorBrush x:Key="BrushTextSecondary" Color="#52525B" />
+    <SolidColorBrush x:Key="BrushTextMuted" Color="#71717A" />
+
+    <!-- Fluent Accent -->
+    <SolidColorBrush x:Key="BrushAccent" Color="#2B74D8" />
+    <SolidColorBrush x:Key="BrushAccentHover" Color="#1E5FC2" />
+    <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushAccentTint" Color="#142B74D8" />
+    <SolidColorBrush x:Key="BrushAccentText" Color="#1D5BB8" />
+
+    <!-- Semantic Status Pills -->
+    <SolidColorBrush x:Key="BrushGreenTint" Color="#E7F6EE" />
+    <SolidColorBrush x:Key="BrushGreenBorder" Color="#B5E2CA" />
+    <SolidColorBrush x:Key="BrushGreenText" Color="#0F7B47" />
+
+    <SolidColorBrush x:Key="BrushAmberTint" Color="#FEF3E1" />
+    <SolidColorBrush x:Key="BrushAmberBorder" Color="#F7D9A4" />
+    <SolidColorBrush x:Key="BrushAmberText" Color="#9A5B00" />
+
+    <SolidColorBrush x:Key="BrushRedTint" Color="#FDECEC" />
+    <SolidColorBrush x:Key="BrushRedBorder" Color="#F5C2C0" />
+    <SolidColorBrush x:Key="BrushRedText" Color="#B42318" />
+
+    <SolidColorBrush x:Key="BrushNeutralTint" Color="#ECEFF3" />
+    <SolidColorBrush x:Key="BrushNeutralText" Color="#52525B" />
+
+    <!-- Hybrid Core Accents (matched to uploaded badge icon) -->
+    <SolidColorBrush x:Key="BrushCoreP" Color="#4B74A0" />
+    <SolidColorBrush x:Key="BrushCoreE" Color="#48847B" />
+    <SolidColorBrush x:Key="BrushCoreLpE" Color="#B47B2B" />
+    <SolidColorBrush x:Key="BrushCoreCcd" Color="#6D5BD0" />
+
+    <!-- Graphs & Controls -->
+    <SolidColorBrush x:Key="BrushGraphBg" Color="#F6F8FA" />
+    <SolidColorBrush x:Key="BrushGraphGrid" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="BrushToggleOffTrack" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="BrushToggleOffBorder" Color="#94A3B8" />
+    <SolidColorBrush x:Key="BrushToggleThumb" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushRowSelectedTile" Color="#EEF4FB" />
+    <SolidColorBrush x:Key="BrushToastBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushToastBorder" Color="#CBD5E1" />
+
+</ResourceDictionary>

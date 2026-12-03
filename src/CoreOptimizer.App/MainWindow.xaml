@@ -1,0 +1,1134 @@
+<Window x:Class="CoreOptimizer.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:CoreOptimizer.App.Converters"
+        xmlns:ctrl="clr-namespace:CoreOptimizer.App.Controls"
+        Title="Core Optimizer"
+        Width="1160"
+        Height="800"
+        MinWidth="940"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BrushBgWindow}"
+        Foreground="{DynamicResource BrushTextPrimary}"
+        FontFamily="{StaticResource AppFontFamily}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Icon="pack://application:,,,/Assets/app.ico">
+
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <conv:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
+        <conv:TabIndexToVisibilityConverter x:Key="TabVis" />
+        <conv:StringEmptyToVisibilityConverter x:Key="EmptyStrToVis" />
+        <conv:ZeroToVisibilityConverter x:Key="ZeroToVis" />
+        <DataTemplate x:Key="LabeledOptionTemplate">
+            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+        <ControlTemplate x:Key="AboutBulletListTemplate" TargetType="ContentControl">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource SettingsAboutHeader}"
+                           FontSize="{DynamicResource FontSizeBase}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource BrushTextPrimary}"
+                           Margin="0,0,0,8"
+                           TextWrapping="Wrap" />
+                <Grid Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="-" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushTextSecondary}" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource SettingsAboutBullet1}" FontSize="{DynamicResource FontSizeBase}" LineHeight="{DynamicResource LineHeightBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                </Grid>
+                <Grid Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="-" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushTextSecondary}" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource SettingsAboutBullet2}" FontSize="{DynamicResource FontSizeBase}" LineHeight="{DynamicResource LineHeightBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                </Grid>
+                <Grid Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="-" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushTextSecondary}" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource SettingsAboutBullet3}" FontSize="{DynamicResource FontSizeBase}" LineHeight="{DynamicResource LineHeightBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="-" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushTextSecondary}" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource SettingsAboutBullet4}" FontSize="{DynamicResource FontSizeBase}" LineHeight="{DynamicResource LineHeightBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" />
+                </Grid>
+            </StackPanel>
+        </ControlTemplate>
+
+        <Style x:Key="CleanListBoxStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,6" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header Bar -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource BrushBgCard}"
+                BorderBrush="{DynamicResource BrushBorderSubtle}"
+                BorderThickness="0,0,0,1"
+                Padding="18,13">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="HeaderBrandPanel" Grid.Column="0" VerticalAlignment="Center">
+                    <StackPanel x:Name="HeaderTitleRow" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/Assets/app-logo.png"
+                               Height="30"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,12,0"
+                               VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource AppTitle}" FontSize="{DynamicResource FontSizeBrand}" FontWeight="Bold" VerticalAlignment="Center" />
+                        <Border Margin="10,0,0,0"
+                                Padding="8,2"
+                                CornerRadius="5"
+                                Background="{DynamicResource BrushBgSubtleChip}"
+                                BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource AppByline}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{DynamicResource AppSubtitle}"
+                                   FontSize="{DynamicResource FontSizeBase}"
+                                   Foreground="{DynamicResource BrushTextMuted}"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border x:Name="HeaderCpuPill"
+                            Margin="0,8,0,0"
+                            Padding="10,4"
+                            CornerRadius="6"
+                            Background="{DynamicResource BrushBgElevated}"
+                            BorderBrush="{DynamicResource BrushBorderSubtle}"
+                            BorderThickness="1"
+                            HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding CpuHeaderSummary}"
+                                   FontSize="{DynamicResource FontSizeBase}"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource BrushTextSecondary}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Interactive Admin Privilege Toggle Button with Hover Tooltip -->
+                    <Button Style="{StaticResource BaseButtonStyle}"
+                            Background="{Binding AdminButtonBackground}"
+                            BorderBrush="{Binding AdminButtonBorder}"
+                            Foreground="{Binding AdminButtonForeground}"
+                            ToolTip="{Binding AdminButtonTooltip}"
+                            Padding="13,6"
+                            Margin="0,0,10,0"
+                            Click="OnToggleAdminPrivilegeClicked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="8" Height="8" Fill="{Binding AdminButtonForeground}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding AdminButtonText}" Foreground="{Binding AdminButtonForeground}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Quick Language Switch -->
+                    <Border Background="{DynamicResource BrushBgElevated}"
+                            BorderBrush="{DynamicResource BrushBorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="HeaderLang"
+                                         Content="한국어"
+                                         IsChecked="{Binding IsKorean, Mode=TwoWay}"
+                                         Style="{StaticResource OptionPillStyle}"
+                                         BorderThickness="0"
+                                         Padding="12,5" FontSize="{DynamicResource FontSizeMd}" />
+                            <RadioButton GroupName="HeaderLang"
+                                         Content="EN"
+                                         IsChecked="{Binding IsEnglish, Mode=TwoWay}"
+                                         Style="{StaticResource OptionPillStyle}"
+                                         BorderThickness="0"
+                                         Padding="12,5" FontSize="{DynamicResource FontSizeMd}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Homogeneous CPU Notice Banner -->
+        <Border Grid.Row="1"
+                Visibility="{Binding ShowHomogeneousBanner, Converter={StaticResource BoolToVis}}"
+                Background="{DynamicResource BrushAmberTint}"
+                BorderBrush="{DynamicResource BrushAmberBorder}"
+                BorderThickness="0,0,0,1"
+                Padding="18,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{DynamicResource NoticeHomogeneousBanner}"
+                           Foreground="{DynamicResource BrushAmberText}"
+                           FontSize="{DynamicResource FontSizeBase}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource BaseButtonStyle}"
+                        Content="{DynamicResource BtnDismiss}"
+                        Padding="10,3" FontSize="{DynamicResource FontSizeSm}"
+                        Margin="12,0,0,0"
+                        Click="OnDismissBannerClicked" />
+            </Grid>
+        </Border>
+
+        <!-- Navigation Strip -->
+        <Border Grid.Row="2" Background="{DynamicResource BrushBgWindow}" Padding="18,10,18,8">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TabProgramsRadio"
+                             GroupName="MainNav"
+                             Content="{DynamicResource NavPrograms}"
+                             Style="{StaticResource NavTabStyle}"
+                             IsChecked="True"
+                             Margin="0,0,6,0"
+                             Click="OnNavTabClicked" Tag="0" />
+                <RadioButton x:Name="TabMonitorRadio"
+                             GroupName="MainNav"
+                             Content="{DynamicResource NavMonitor}"
+                             Style="{StaticResource NavTabStyle}"
+                             Margin="0,0,6,0"
+                             Click="OnNavTabClicked" Tag="1" />
+                <RadioButton x:Name="TabSettingsRadio"
+                             GroupName="MainNav"
+                             Content="{DynamicResource NavSettings}"
+                             Style="{StaticResource NavTabStyle}"
+                             Margin="0,0,6,0"
+                             Click="OnNavTabClicked" Tag="2" />
+                <RadioButton x:Name="TabDeveloperRadio"
+                             GroupName="MainNav"
+                             Content="{DynamicResource NavDeveloper}"
+                             Style="{StaticResource NavTabStyle}"
+                             Click="OnNavTabClicked" Tag="3" />
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="3" Margin="18,0,18,16">
+
+            <!-- TAB 0: PROGRAMS -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource TabVis}, ConverterParameter=0}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" MinHeight="185" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" MinHeight="170" />
+                </Grid.RowDefinitions>
+
+                <!-- Opt-in Info Pill -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource BrushAccentTint}"
+                        BorderBrush="{DynamicResource BrushBorderSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="12,7"
+                        Margin="0,0,0,10">
+                    <TextBlock Text="{DynamicResource OptInInfoBanner}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushAccentText}" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- TOP CARD: Running Programs (Unconfigured) -->
+                <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource HeaderRunningPrograms}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" />
+                                <Border Margin="8,0,0,0" Padding="7,2" CornerRadius="10" Background="{DynamicResource BrushBgSubtleChip}">
+                                    <TextBlock Text="{Binding RunningCount}" FontSize="{DynamicResource FontSizeSm}" FontWeight="Bold" Foreground="{DynamicResource BrushTextSecondary}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Grid Width="210" Margin="0,0,8,0">
+                                    <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource AdaptiveTextBoxStyle}" />
+                                    <TextBlock Text="{DynamicResource PlaceholderSearchRunning}"
+                                               Foreground="{DynamicResource BrushTextMuted}"
+                                               FontSize="{DynamicResource FontSizeSm}"
+                                               IsHitTestVisible="False"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="12,0,10,0"
+                                               Visibility="{Binding SearchQuery, Converter={StaticResource EmptyStrToVis}}" />
+                                </Grid>
+
+                                <ComboBox Width="192"
+                                          Margin="0,0,10,0"
+                                          Style="{StaticResource AdaptiveComboBoxStyle}"
+                                          ItemsSource="{Binding SortOptions}"
+                                          SelectedValue="{Binding SelectedSortField, Mode=TwoWay}"
+                                          SelectedValuePath="Field"
+                                          ItemTemplate="{StaticResource LabeledOptionTemplate}" />
+
+                                <CheckBox Style="{StaticResource AdaptiveCheckBoxStyle}"
+                                          Content="{DynamicResource CheckShowSystemProcesses}"
+                                          IsChecked="{Binding ShowSystemProcesses, Mode=TwoWay}"
+                                          Margin="0,0,10,0" />
+
+                                <Button Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnRefresh}"
+                                        Padding="10,5"
+                                        Click="OnRefreshClicked" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Running List (Stabilized on Hover/Dropdown Open) -->
+                        <ListBox Grid.Row="1"
+                                 ItemsSource="{Binding RunningApps}"
+                                 Style="{StaticResource CleanListBoxStyle}"
+                                 MouseEnter="OnRunningListMouseEnter"
+                                 MouseLeave="OnRunningListMouseLeave">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource BrushBgElevated}"
+                                            BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" MinWidth="180" />
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="84" />
+                                                <ColumnDefinition Width="222" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- App Icon + Name -->
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushBgCard}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" Margin="0,0,10,0">
+                                                    <Grid>
+                                                        <TextBlock Text="▸" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushAccent}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        <Image Source="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" />
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="220" />
+                                                        <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="4" Background="{DynamicResource BrushBgSubtleChip}" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding InstanceCountDisplay}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextSecondary}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding ExecutableName}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- CPU % -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
+                                                <TextBlock Text="{Binding CpuDisplay}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{DynamicResource ColCpu}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Right" />
+                                            </StackPanel>
+
+                                            <!-- GPU % -->
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,0">
+                                                <TextBlock Text="{Binding GpuDisplay}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{DynamicResource ColGpu}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Right" />
+                                            </StackPanel>
+
+                                            <!-- RAM -->
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="4,0,12,0">
+                                                <TextBlock Text="{Binding MemoryDisplay}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{DynamicResource ColMemory}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Right" />
+                                            </StackPanel>
+
+                                            <!-- Core Preset Picker -->
+                                            <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <ComboBox Style="{StaticResource AdaptiveComboBoxStyle}"
+                                                          ItemsSource="{Binding DataContext.PresetOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValue="{Binding SelectedPreset, Mode=TwoWay}"
+                                                          SelectedValuePath="Preset"
+                                                          ItemTemplate="{StaticResource LabeledOptionTemplate}"
+                                                          DropDownOpened="OnRunningComboDropDownOpened"
+                                                          DropDownClosed="OnRunningComboDropDownClosed" />
+                                                <TextBlock Text="{Binding CorePreviewText}"
+                                                           FontSize="{DynamicResource FontSizeXs}"
+                                                           Foreground="{DynamicResource BrushTextMuted}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="2,3,0,0" />
+                                            </StackPanel>
+
+                                            <!-- Actions: Advanced + Save -->
+                                            <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource BaseButtonStyle}"
+                                                        Content="{DynamicResource BtnAdvanced}"
+                                                        Padding="11,6"
+                                                        Margin="0,0,6,0"
+                                                        Click="OnRunningAdvancedClicked" />
+                                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                        Content="{DynamicResource BtnSave}"
+                                                        MinWidth="68"
+                                                        Padding="12,6"
+                                                        Click="OnRunningSaveClicked" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Empty State for Running -->
+                        <StackPanel Grid.Row="1"
+                                    Visibility="{Binding RunningCount, Converter={StaticResource ZeroToVis}}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource EmptyRunningTitle}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource EmptyRunningSubtitle}" FontSize="{DynamicResource FontSizeBase}"
+                                       Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Splitter -->
+                <GridSplitter Grid.Row="2"
+                              Height="10"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              Background="Transparent"
+                              ShowsPreview="True"
+                              Cursor="SizeNS" />
+
+                <!-- BOTTOM CARD: Saved Programs -->
+                <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource HeaderSavedPrograms}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" />
+                                <Border Margin="8,0,0,0" Padding="7,2" CornerRadius="10" Background="{DynamicResource BrushGreenTint}">
+                                    <TextBlock Text="{Binding SavedCount}" FontSize="{DynamicResource FontSizeSm}" FontWeight="Bold" Foreground="{DynamicResource BrushGreenText}" />
+                                </Border>
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource BaseButtonStyle}"
+                                    Content="{DynamicResource BtnAddExeManually}"
+                                    Padding="12,5"
+                                    Click="OnAddExeManuallyClicked" />
+                        </Grid>
+
+                        <!-- Saved Rules List -->
+                        <ListBox Grid.Row="1"
+                                 ItemsSource="{Binding SavedRules}"
+                                 Style="{StaticResource CleanListBoxStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource BrushBgElevated}"
+                                            BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="48" />
+                                                <ColumnDefinition Width="*" MinWidth="180" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="222" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Enable Toggle -->
+                                            <CheckBox Grid.Column="0"
+                                                      Style="{StaticResource ToggleSwitchStyle}"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                      HorizontalAlignment="Left" />
+
+                                            <!-- App Info + Summary -->
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushBgCard}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" Margin="0,0,10,0">
+                                                    <Grid>
+                                                        <TextBlock Text="✓" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushGreenText}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        <Image Source="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" />
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding ExecutableName, StringFormat=' ({0})'}"
+                                                                   FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                        <TextBlock Text="{Binding AssignedCoresSummary}"
+                                                                   FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushAccentText}" />
+                                                        <Border Visibility="{Binding HasExtraBadge, Converter={StaticResource BoolToVis}}"
+                                                                Margin="8,0,0,0" Padding="5,1" CornerRadius="4" Background="{DynamicResource BrushBgSubtleChip}">
+                                                            <TextBlock Text="{Binding ExtraBadgeText}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextSecondary}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Live Status Pill -->
+                                            <Border Grid.Column="2"
+                                                    Background="{Binding StatusBackground}"
+                                                    CornerRadius="6"
+                                                    Padding="10,4"
+                                                    Margin="8,0,12,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusText}"
+                                                           Foreground="{Binding StatusForeground}"
+                                                           FontSize="{DynamicResource FontSizeSm}"
+                                                           FontWeight="SemiBold" />
+                                            </Border>
+
+                                            <!-- Preset Dropdown -->
+                                            <ComboBox Grid.Column="3"
+                                                      Style="{StaticResource AdaptiveComboBoxStyle}"
+                                                      ItemsSource="{Binding DataContext.PresetOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      SelectedValue="{Binding SelectedPreset, Mode=TwoWay}"
+                                                      SelectedValuePath="Preset"
+                                                      ItemTemplate="{StaticResource LabeledOptionTemplate}"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0,0,10,0" />
+
+                                            <!-- Actions: Advanced + Save + Delete -->
+                                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource BaseButtonStyle}"
+                                                        Content="{DynamicResource BtnAdvanced}"
+                                                        Padding="11,6"
+                                                        Margin="0,0,6,0"
+                                                        Click="OnSavedAdvancedClicked" />
+                                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                        Content="{DynamicResource BtnSave}"
+                                                        MinWidth="64"
+                                                        Padding="11,6"
+                                                        Margin="0,0,6,0"
+                                                        Click="OnSavedSaveClicked" />
+                                                <Button Style="{StaticResource DangerButtonStyle}"
+                                                        Content="{DynamicResource BtnDelete}"
+                                                        Padding="11,6"
+                                                        Click="OnSavedDeleteClicked" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Empty State for Saved -->
+                        <StackPanel Grid.Row="1"
+                                    Visibility="{Binding SavedCount, Converter={StaticResource ZeroToVis}}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource EmptySavedTitle}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource EmptySavedSubtitle}" FontSize="{DynamicResource FontSizeBase}"
+                                       Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center"
+                                       TextAlignment="Center" Margin="0,4,0,0" MaxWidth="580" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 1: CPU MONITOR (45-Second Graphs) -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={StaticResource TabVis}, ConverterParameter=1}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- KPI Cards -->
+                <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorTotalCpu}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
+                            <TextBlock Text="{Binding TotalCpuDisplay}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160"
+                            Visibility="{Binding HasHybridTopology, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorPCoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushCoreP}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding PCoreAvgDisplay}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" Foreground="{DynamicResource BrushCoreP}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160"
+                            Visibility="{Binding HasHybridTopology, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorECoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushCoreE}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ECoreAvgDisplay}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" Foreground="{DynamicResource BrushCoreE}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160"
+                            Visibility="{Binding HasLpECores, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorLpECoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushCoreLpE}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding LpECoreAvgDisplay}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" Foreground="{DynamicResource BrushCoreLpE}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorActiveParked}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
+                            <TextBlock Text="{Binding ActiveParkedDisplay}" FontSize="{DynamicResource FontSizeHeader}" FontWeight="Bold" Margin="0,5,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,0,6" MinWidth="170">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorArchitecture}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
+                            <TextBlock Text="{Binding ArchitectureDisplay}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- 45-Second Overview Graph Card -->
+                <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="16,12" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="88" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource MonitorOverviewTitle}" FontSize="{DynamicResource FontSizeMd}" FontWeight="Bold" />
+                                <Border Margin="8,0,0,0" Padding="6,1" CornerRadius="4" Background="{DynamicResource BrushBgSubtleChip}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding MonitorHistoryBadgeText}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextSecondary}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                        Visibility="{Binding HasHybridTopology, Converter={StaticResource BoolToVis}}">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushCoreP}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource MonitorPCoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,14,0" />
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushCoreE}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource MonitorECoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ctrl:CoreSparklineControl Grid.Row="1"
+                                                   Capacity="{Binding MonitorHistorySeconds}"
+                                                   Values="{Binding OverviewPrimaryHistory}"
+                                                   SecondaryValues="{Binding OverviewSecondaryHistory}"
+                                                   StrokeBrush="{Binding OverviewPrimaryBrush}"
+                                                   SecondaryStrokeBrush="{Binding OverviewSecondaryBrush}"
+                                                   BackgroundBrush="{DynamicResource BrushGraphBg}"
+                                                   GridLineBrush="{DynamicResource BrushGraphGrid}" />
+                    </Grid>
+                </Border>
+
+                <!-- Logical Threads 45-Second Sparkline Tiles -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="{DynamicResource MonitorThreadsHeader}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,12" />
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding CoreMonitorTiles}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="178"
+                                                Height="118"
+                                                Margin="0,0,8,8"
+                                                Padding="10,8"
+                                                CornerRadius="8"
+                                                Background="{DynamicResource BrushBgElevated}"
+                                                BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                                BorderThickness="1"
+                                                Opacity="{Binding TileOpacity}">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                </Grid.RowDefinitions>
+
+                                                <Grid Grid.Row="0">
+                                                    <TextBlock Text="{Binding LogicalProcessorIndex, StringFormat='CPU {0}'}"
+                                                               FontSize="{DynamicResource FontSizeSm}" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding ShortTag}"
+                                                               FontSize="{DynamicResource FontSizeXs}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{Binding AccentBrush}"
+                                                               HorizontalAlignment="Right" />
+                                                </Grid>
+
+                                                <Grid Grid.Row="1" Margin="0,2,0,5">
+                                                    <TextBlock Text="{Binding UtilizationDisplay}"
+                                                               FontSize="{DynamicResource FontSizeMd}" FontWeight="Bold" />
+                                                    <Border Visibility="{Binding ParkedVisibility}"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Background="{DynamicResource BrushBgSubtleChip}"
+                                                            CornerRadius="4"
+                                                            Padding="5,1">
+                                                        <TextBlock Text="{DynamicResource MonitorParkedTag}"
+                                                                   FontSize="{DynamicResource FontSizeXs}"
+                                                                   Foreground="{DynamicResource BrushTextSecondary}" />
+                                                    </Border>
+                                                </Grid>
+
+                                                <ctrl:CoreSparklineControl Grid.Row="2"
+                                                                           Capacity="{Binding DataContext.MonitorHistorySeconds, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                           Values="{Binding History}"
+                                                                           StrokeBrush="{Binding AccentBrush}"
+                                                                           BackgroundBrush="{DynamicResource BrushGraphBg}"
+                                                                           GridLineBrush="{DynamicResource BrushGraphGrid}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 2: SETTINGS (Full-Width Responsive) -->
+            <ScrollViewer Visibility="{Binding SelectedTabIndex, Converter={StaticResource TabVis}, ConverterParameter=2}"
+                          Style="{StaticResource AdaptiveScrollViewerStyle}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel HorizontalAlignment="Stretch">
+
+                    <!-- Startup & Behavior -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsStartupSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,12" />
+
+                            <CheckBox x:Name="AutostartCheckBox"
+                                      Style="{StaticResource AdaptiveCheckBoxStyle}"
+                                      Content="{DynamicResource SettingsAutostartCheck}"
+                                      IsChecked="{Binding AutostartEnabled, Mode=OneWay}"
+                                      Click="OnAutostartCheckClicked" />
+                            <TextBlock Text="{DynamicResource SettingsAutostartDesc}"
+                                       FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}"
+                                       Margin="25,4,0,12" TextWrapping="Wrap" />
+
+                            <CheckBox x:Name="AutostartAdminCheckBox"
+                                      Style="{StaticResource AdaptiveCheckBoxStyle}"
+                                      Content="{DynamicResource SettingsAutostartAdminCheck}"
+                                      IsChecked="{Binding AutostartAsAdmin, Mode=OneWay}"
+                                      IsEnabled="{Binding AutostartEnabled}"
+                                      Margin="24,0,0,0"
+                                      Click="OnAutostartAdminCheckClicked" />
+                            <TextBlock x:Name="AutostartAdminDescText"
+                                       Text="{DynamicResource SettingsAutostartAdminDesc}"
+                                       FontSize="{DynamicResource FontSizeSm}"
+                                       Foreground="{DynamicResource BrushTextMuted}"
+                                       IsEnabled="{Binding AutostartEnabled}"
+                                       Margin="49,4,0,14"
+                                       TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+                                        <Setter Property="Opacity" Value="1.0" />
+                                        <Style.Triggers>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Opacity" Value="0.45" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <CheckBox Style="{StaticResource AdaptiveCheckBoxStyle}"
+                                      Content="{DynamicResource SettingsMinimizeToTray}"
+                                      IsChecked="{Binding MinimizeToTrayOnClose, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Theme (System / Light / Dark) -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsThemeSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SettingsThemeDesc}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="ThemeGroup"
+                                             Content="{DynamicResource ThemeSystem}"
+                                             IsChecked="{Binding IsThemeSystem, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="ThemeGroup"
+                                             Content="{DynamicResource ThemeLight}"
+                                             IsChecked="{Binding IsThemeLight, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="ThemeGroup"
+                                             Content="{DynamicResource ThemeDark}"
+                                             IsChecked="{Binding IsThemeDark, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Text Size / UI Scale (80% - 120% Slider) -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="{DynamicResource SettingsScaleSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Border Margin="10,0,0,0" Padding="8,2" CornerRadius="5" Background="{DynamicResource BrushAccentTint}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding UiScaleDisplay}" FontSize="{DynamicResource FontSizeSm}" FontWeight="Bold" Foreground="{DynamicResource BrushAccentText}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsScaleDesc}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,14" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="80%" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <Slider Grid.Column="1"
+                                        Style="{StaticResource AdaptiveSliderStyle}"
+                                        Minimum="80"
+                                        Maximum="120"
+                                        TickFrequency="5"
+                                        IsSnapToTickEnabled="True"
+                                        Value="{Binding UiScalePercent, Mode=TwoWay}"
+                                        MaxWidth="460"
+                                        HorizontalAlignment="Stretch" />
+                                <TextBlock Grid.Column="2" Text="120%" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" Margin="12,0,14,0" />
+                                <Button Grid.Column="3"
+                                        Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnResetScale}"
+                                        Padding="11,5"
+                                        Click="OnResetUiScaleClicked" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Language -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsLanguageSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="SettingsLang"
+                                             Content="{DynamicResource LangKorean}"
+                                             IsChecked="{Binding IsKorean, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="SettingsLang"
+                                             Content="{DynamicResource LangEnglish}"
+                                             IsChecked="{Binding IsEnglish, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Polling Interval -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsPollingSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SettingsPollingDesc}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="PollingGroup"
+                                             Content="{DynamicResource SettingsPollingFast}"
+                                             IsChecked="{Binding IsPollingFast, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="PollingGroup"
+                                             Content="{DynamicResource SettingsPollingBalanced}"
+                                             IsChecked="{Binding IsPollingBalanced, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="PollingGroup"
+                                             Content="{DynamicResource SettingsPollingLight}"
+                                             IsChecked="{Binding IsPollingLight, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- CPU Graph Time Window (30s / 45s / 60s) -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsMonitorHistorySection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SettingsMonitorHistoryDesc}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,12" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="MonitorHistoryGroup"
+                                             Content="{DynamicResource SettingsMonitorHistory30}"
+                                             IsChecked="{Binding IsMonitorHistory30, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="MonitorHistoryGroup"
+                                             Content="{DynamicResource SettingsMonitorHistory45}"
+                                             IsChecked="{Binding IsMonitorHistory45, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}"
+                                             Margin="0,0,8,0" />
+                                <RadioButton GroupName="MonitorHistoryGroup"
+                                             Content="{DynamicResource SettingsMonitorHistory60}"
+                                             IsChecked="{Binding IsMonitorHistory60, Mode=TwoWay}"
+                                             Style="{StaticResource OptionPillStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Backup & Sharing -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsBackupSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="{Binding ConfigFilePath}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,12" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnOpenConfigFolder}"
+                                        Margin="0,0,8,0"
+                                        Click="OnOpenConfigFolderClicked" />
+                                <Button Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnExportConfig}"
+                                        Margin="0,0,8,0"
+                                        Click="OnExportConfigClicked" />
+                                <Button Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnImportConfig}"
+                                        Click="OnImportConfigClicked" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- About -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsAboutSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,8" />
+                            <ContentControl Template="{StaticResource AboutBulletListTemplate}" Focusable="False" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- TAB 3: DEVELOPER INFO (Full-Width Responsive) -->
+            <ScrollViewer Visibility="{Binding SelectedTabIndex, Converter={StaticResource TabVis}, ConverterParameter=3}"
+                          Style="{StaticResource AdaptiveScrollViewerStyle}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel HorizontalAlignment="Stretch">
+
+                    <!-- Hero Profile Card -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="22" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border CornerRadius="10"
+                                        Background="{DynamicResource BrushBgElevated}"
+                                        BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                        BorderThickness="1"
+                                        Padding="10,7"
+                                        Margin="0,0,14,0"
+                                        VerticalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/app-logo.png"
+                                           Height="32"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource AppTitle}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Border Margin="8,0,0,0"
+                                                Padding="8,2"
+                                                CornerRadius="5"
+                                                Background="{DynamicResource BrushBgSubtleChip}"
+                                                BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                                BorderThickness="1"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{DynamicResource AppByline}" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" />
+                                        </Border>
+                                        <Border Margin="8,0,0,0" Padding="8,2" CornerRadius="6" Background="{DynamicResource BrushAccentTint}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding AppVersion}" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccentText}" />
+                                        </Border>
+                                        <Border Margin="6,0,0,0" Padding="8,2" CornerRadius="6" Background="{DynamicResource BrushGreenTint}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding AppLicense}" FontSize="{DynamicResource FontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource BrushGreenText}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource AppSubtitle}" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="{DynamicResource DevHeroSummary}"
+                                       FontSize="{DynamicResource FontSizeBase}"
+                                       LineHeight="{DynamicResource LineHeightBody}"
+                                       Foreground="{DynamicResource BrushTextSecondary}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Contact & Links Card -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource DevContactSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,14" />
+
+                            <!-- Developer Row (Localized 임동욱 / Lim Dongwook) -->
+                            <Border Background="{DynamicResource BrushBgElevated}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource DevNameLabel}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource DevFullName}" FontSize="{DynamicResource FontSizeMd}" FontWeight="Bold" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- GitHub Row -->
+                            <Border Background="{DynamicResource BrushBgElevated}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource DevGitHubLabel}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding GitHubUrl}" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource BtnOpenLink}" Padding="10,4" Margin="0,0,6,0" Click="OnOpenGitHubClicked" />
+                                        <Button Style="{StaticResource BaseButtonStyle}" Content="{DynamicResource BtnCopy}" Padding="10,4" Click="OnCopyGitHubClicked" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Email Row -->
+                            <Border Background="{DynamicResource BrushBgElevated}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource DevEmailLabel}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding ContactEmail}" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource BtnOpenLink}" Padding="10,4" Margin="0,0,6,0" Click="OnOpenEmailClicked" />
+                                        <Button Style="{StaticResource BaseButtonStyle}" Content="{DynamicResource BtnCopy}" Padding="10,4" Click="OnCopyEmailClicked" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Website Row -->
+                            <Border Background="{DynamicResource BrushBgElevated}"
+                                    BorderBrush="{DynamicResource BrushBorderSubtle}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="14,10"
+                                    Margin="0,8,0,0"
+                                    Visibility="{Binding HasWebsiteUrl, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource DevWebsiteLabel}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding WebsiteUrl}" FontSize="{DynamicResource FontSizeBase}" Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource BtnOpenLink}" Padding="10,4" Margin="0,0,6,0" Click="OnOpenWebsiteClicked" />
+                                        <Button Style="{StaticResource BaseButtonStyle}" Content="{DynamicResource BtnCopy}" Padding="10,4" Click="OnCopyWebsiteClicked" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Design Notes Card -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource DevTechNotesSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,8" />
+                            <ContentControl Template="{StaticResource AboutBulletListTemplate}" Focusable="False" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Floating Toast Notification -->
+            <Border VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,10"
+                    Padding="16,9"
+                    CornerRadius="8"
+                    Background="{DynamicResource BrushToastBg}"
+                    BorderBrush="{DynamicResource BrushAccent}"
+                    BorderThickness="1.3"
+                    Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVis}}"
+                    IsHitTestVisible="False">
+                <TextBlock Text="{Binding ToastMessage}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
