@@ -4,7 +4,7 @@
 
 > [!WARNING]
 > **Development Notice & User Responsibility**  
-> This application is currently **under active development**. Behavior and features may change without prior notice. Please carefully review all program details and notices before using it, and note that **you assume full responsibility for any results from using this software**.
+> This application is currently **under development**. Behavior and features may change without prior notice. Please carefully review all program details and notices before using it, and note that **you assume full responsibility for any results from using this software**.
 
 **Core Optimizer** is a lightweight open-source utility for Intel Hybrid (P+E) and AMD Dual-CCD CPUs that lets you easily pin chosen programs to specific cores and preserve rules across restarts. It also supports live per-core utilization graphs and fine-grained per-process core, priority, and EcoQoS controls — as a single portable executable with **zero ads, zero paywall popups, and zero telemetry**.
 
