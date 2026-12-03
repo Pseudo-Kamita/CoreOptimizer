@@ -12,11 +12,42 @@ public sealed class RuleEngineIntegrationTests
     public async Task RuleEngine_EnforcesECoresAndPCoresAndRestoresDefaults()
     {
         CpuTopology topology = CpuTopologyDetector.Detect();
-        ulong eMask = topology.ResolveMask(CorePreset.ECoresOnly);
-        ulong pMask = topology.ResolveMask(CorePreset.PCoresOnly);
         ulong allMask = topology.AllCoresMask;
+        bool isHybrid = topology.ArchitectureKind == CpuArchitectureKind.Hybrid;
 
-        Assert.NotEqual(eMask, pMask);
+        CorePreset firstPreset;
+        ulong firstCustomMask = 0;
+        ulong firstExpectedMask;
+
+        CorePreset secondPreset;
+        ulong secondCustomMask = 0;
+        ulong secondExpectedMask;
+
+        if (isHybrid)
+        {
+            firstPreset = CorePreset.ECoresOnly;
+            firstExpectedMask = topology.ResolveMask(CorePreset.ECoresOnly);
+            secondPreset = CorePreset.PCoresOnly;
+            secondExpectedMask = topology.ResolveMask(CorePreset.PCoresOnly);
+            Assert.NotEqual(firstExpectedMask, secondExpectedMask);
+        }
+        else if (topology.TotalLogicalProcessors >= 2)
+        {
+            firstPreset = CorePreset.Custom;
+            firstCustomMask = 1UL;
+            firstExpectedMask = topology.ResolveMask(CorePreset.Custom, firstCustomMask);
+            secondPreset = CorePreset.Custom;
+            secondCustomMask = 1UL << 1;
+            secondExpectedMask = topology.ResolveMask(CorePreset.Custom, secondCustomMask);
+            Assert.NotEqual(firstExpectedMask, secondExpectedMask);
+        }
+        else
+        {
+            firstPreset = CorePreset.AllCores;
+            firstExpectedMask = allMask;
+            secondPreset = CorePreset.AllCores;
+            secondExpectedMask = allMask;
+        }
 
         // findstr.exe waiting on redirected stdin blocks with 0% CPU and needs no network.
         using var child = Process.Start(new ProcessStartInfo
@@ -38,37 +69,39 @@ public sealed class RuleEngineIntegrationTests
             await Task.Delay(150);
             Assert.False(child!.HasExited);
 
-            var eRule = new ProcessRule
+            var firstRule = new ProcessRule
             {
                 ExecutableName = "findstr.exe",
                 DisplayName = "findstr",
-                Preset = CorePreset.ECoresOnly,
+                Preset = firstPreset,
+                CustomMask = firstCustomMask,
                 EnforcementMode = EnforcementMode.HardAffinity,
                 IsEnabled = true
             };
 
-            engine.ReplaceRules(new[] { eRule });
-            RuleRuntimeStatus eStatus = engine.ApplyRuleNow(eRule);
+            engine.ReplaceRules(new[] { firstRule });
+            RuleRuntimeStatus firstStatus = engine.ApplyRuleNow(firstRule);
 
-            Assert.True(eStatus.AppliedCount >= 1);
-            Assert.True(Win32ProcessApi.TryGetProcessAffinityMask(child.Id, out ulong actualE, out ulong sysMask));
-            Assert.Equal(eMask & sysMask, actualE);
+            Assert.True(firstStatus.AppliedCount >= 1);
+            Assert.True(Win32ProcessApi.TryGetProcessAffinityMask(child.Id, out ulong actualFirst, out ulong sysMask));
+            Assert.Equal(firstExpectedMask & sysMask, actualFirst);
 
-            var pRule = new ProcessRule
+            var secondRule = new ProcessRule
             {
                 ExecutableName = "findstr.exe",
                 DisplayName = "findstr",
-                Preset = CorePreset.PCoresOnly,
+                Preset = secondPreset,
+                CustomMask = secondCustomMask,
                 EnforcementMode = EnforcementMode.HardAffinity,
                 IsEnabled = true
             };
 
-            engine.ReplaceRules(new[] { pRule });
-            RuleRuntimeStatus pStatus = engine.ApplyRuleNow(pRule);
+            engine.ReplaceRules(new[] { secondRule });
+            RuleRuntimeStatus secondStatus = engine.ApplyRuleNow(secondRule);
 
-            Assert.True(pStatus.AppliedCount >= 1);
-            Assert.True(Win32ProcessApi.TryGetProcessAffinityMask(child.Id, out ulong actualP, out _));
-            Assert.Equal(pMask & sysMask, actualP);
+            Assert.True(secondStatus.AppliedCount >= 1);
+            Assert.True(Win32ProcessApi.TryGetProcessAffinityMask(child.Id, out ulong actualSecond, out _));
+            Assert.Equal(secondExpectedMask & sysMask, actualSecond);
 
             engine.RestoreProcessDefaults("findstr.exe", resetEcoQoS: false, resetPriority: false);
             Assert.True(Win32ProcessApi.TryGetProcessAffinityMask(child.Id, out ulong actualRestored, out _));

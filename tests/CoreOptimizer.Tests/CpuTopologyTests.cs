@@ -211,16 +211,24 @@ public sealed class CpuTopologyTests
     }
 
     [Fact]
-    public void Detect_LiveHostMachine_MatchesExpected13700K()
+    public void Detect_LiveHostMachine_ReturnsValidTopology()
     {
         var live = CpuTopologyDetector.Detect();
 
-        Assert.Equal(CpuArchitectureKind.Hybrid, live.ArchitectureKind);
-        Assert.Equal(24, live.TotalLogicalProcessors);
-        Assert.Equal(8, live.PCorePhysicalCount);
-        Assert.Equal(16, live.PCoreLogicalCount);
-        Assert.Equal(8, live.ECorePhysicalCount);
-        Assert.Equal(8, live.ECoreLogicalCount);
-        Assert.True(live.HasPCoreSmt);
+        Assert.False(string.IsNullOrWhiteSpace(live.CpuName));
+        Assert.True(live.TotalLogicalProcessors >= 1);
+        Assert.Equal(live.TotalLogicalProcessors, live.LogicalProcessors.Count);
+        Assert.InRange(live.TotalPhysicalCores, 1, live.TotalLogicalProcessors);
+        Assert.NotEqual(0UL, live.AllCoresMask);
+        Assert.Contains(CorePreset.AllCores, live.GetAvailablePresets());
+
+        if (live.ArchitectureKind == CpuArchitectureKind.Hybrid)
+        {
+            Assert.True(live.PCoreLogicalCount > 0);
+            Assert.True(live.ECoreLogicalCount + live.LpECorePhysicalCount > 0);
+            Assert.NotEqual(
+                live.ResolveMask(CorePreset.PCoresOnly),
+                live.ResolveMask(CorePreset.ECoresOnly));
+        }
     }
 }
