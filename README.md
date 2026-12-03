@@ -2,27 +2,33 @@
 
 [한국어 문서 (README.ko.md)](README.ko.md)
 
-**Core Optimizer** is a lightweight, ad-free, single-file Windows utility created by **Wook** for pinning applications to specific CPU cores on hybrid and multi-CCD processors — with **zero paywall popups, zero telemetry, and strict opt-in behavior**.
+> [!WARNING]
+> **Development Notice & User Responsibility**  
+> This application is currently **under active development**. Behavior and features may change without prior notice. Please carefully review all program details and notices before using it, and note that **you assume full responsibility for any results from using this software**.
+
+**Core Optimizer** is a lightweight open-source utility for Intel Hybrid (P+E) and AMD Dual-CCD CPUs that lets you easily pin chosen programs to specific cores and preserve rules across restarts. It also supports live per-core utilization graphs and fine-grained per-process core, priority, and EcoQoS controls — as a single portable executable with **zero ads, zero paywall popups, and zero telemetry**.
 
 ---
 
 ## Features
 
-- **Zero nagging popups**: Free and open source under the MIT License.
-- **Strictly opt-in**: Only programs you explicitly save are touched. Unconfigured apps and your Windows power plan are **never** altered behind your back.
-- **Universal CPU Topology Detection**: Uses Windows `GetSystemCpuSetInformation` to automatically recognize:
-  - **Intel Hybrid (P+E)** desktops & laptops: e.g., i7-13700K, i9-13900K, Core Ultra (Lunar Lake / Meteor Lake / Arrow Lake)
-  - **AMD Multi-CCD**: e.g., Ryzen 9 7950X3D / 9950X3D (CCD 0 / CCD 1)
-  - **Standard Homogeneous CPUs**: Notifies the user upfront that performance gains are limited on non-hybrid, single-CCD processors.
-- **Two-Pane Workflow**:
-  1. Pick a preset (`P-Cores Only`, `P-Cores Physical (No-HT)`, `E-Cores Only`, etc.) or click **Advanced** to toggle individual logical cores.
-  2. Click **Save** — the app immediately moves into **Saved Programs**, enforces the rule on running processes, and remembers it across PC restarts.
-- **Optional Autostart**: Enable or disable Windows startup in one click. Supports both standard-user startup and battery-friendly UAC-free Administrator startup via Task Scheduler.
-- **Native Light, Dark & System Theme**: Automatically matches your Windows 11/10 theme or lets you pick Light/Dark manually.
-- **Bilingual UI & Adjustable Typography**: Switch seamlessly between **Korean (`한국어`)** and **English** at any time without restarting, with embedded `NanumSquare_ac` fonts and a real-time **80%–120%** text/UI scale slider.
-- **Stable Process List & Configurable Graphs**: Smoothly stabilized running process list with sorting by Name, Memory, CPU, or GPU usage, plus configurable **30s / 45s / 60s** real-time CPU Monitor sparkline graphs.
-- **Developer Info Tab**: Displays developer contact & repository links (`DeveloperInfo.cs`).
-- **Single-File Portable Distribution**: Compiles to a single self-contained `CoreOptimizer.exe` with no installer required.
+- **Strict Opt-In Enforcement**: Core rules are applied strictly to programs you explicitly **Save**. Unconfigured background apps and your Windows power plan are **never** altered.
+- **Automatic CPU Topology Detection**: Uses Windows `GetSystemCpuSetInformation` to automatically recognize:
+  - **Intel Hybrid (P+E / LP-E)** desktops & laptops (e.g., i7-13700K, i9-13900K, Core Ultra Lunar Lake / Meteor Lake / Arrow Lake)
+  - **AMD Multi-CCD** (e.g., Ryzen 9 7950X3D / 9950X3D — CCD 0 / CCD 1)
+  - **Standard Homogeneous CPUs**: Displays an upfront notice that performance gains are very limited on non-hybrid, single-CCD processors.
+- **Two-Pane Workflow & Advanced Controls**:
+  1. In **Running Programs (Unconfigured)**, pick a quick preset (`P-Cores Only`, `P-Cores Physical (No-HT)`, `E-Cores Only`, `Low-Power E-Cores Only`, `CCD 0 Only`, etc.) or click **Advanced** to toggle individual logical cores.
+  2. Click **Advanced** optionally to configure **Hard Affinity** vs **Soft CPU Sets**, **CPU Priority**, and **Efficiency Mode (EcoQoS)**.
+  3. Click **Save** — the app moves to **Saved Programs**, enforces rules immediately, and automatically persists across Windows restarts.
+- **Live CPU Monitor**: Displays real-time overall and per-thread sparkline graphs with active/parked core state and a configurable **30s / 45s / 60s** history window (graph history resets cleanly when changed).
+- **Stabilized Process List**: Sort running processes by **Name (A–Z)**, **Memory**, **CPU Usage**, or **GPU Usage**, filter with live search, and keep row positions frozen while hovering or opening dropdowns.
+- **Flexible Settings**:
+  - **Startup**: Optional one-click Windows autostart (standard user or battery-friendly UAC-free Administrator Task Scheduler logon job) and minimize-to-tray on close.
+  - **Refresh Rate**: Choose **Fast (500ms)**, **Recommended (1000ms)**, or **Power Saving (2000ms)**.
+  - **Appearance & Scale**: Follow **System Default**, or switch directly to **Light Mode** / **Dark Mode**; adjust text size live from **80%–120%** using embedded `NanumSquare_ac` fonts.
+  - **Language & Admin Controls**: Switch live between **Korean (`한국어`)** and **English**, toggle elevation from the header (**Run as Admin** / **Drop Admin**), and export/import rules via `.json`.
+- **Single-File Portable Distribution**: Compiles to one self-contained `CoreOptimizer.exe` with no installer required.
 
 ---
 
@@ -30,16 +36,16 @@
 
 1. Download `CoreOptimizer.exe` from [Releases](../../releases) (or build from source below).
 2. Double-click `CoreOptimizer.exe`.
-3. In **Running Programs (Unconfigured)**, pick a core preset (or click **Advanced** for individual core checkboxes) and click **Save**.
-4. The program moves to **Saved Programs** and is automatically managed whenever it launches — including after reboots.
-5. (Optional) Open **Settings** to enable **Start automatically with Windows**.
+3. In **Running Programs (Unconfigured)**, select a core preset (or open **Advanced** for individual cores and priority/EcoQoS options) and click **Save**.
+4. Saved entries move to **Saved Programs** and remain applied whenever those programs launch — including after system restarts.
+5. Open **Settings** to customize **Start automatically with Windows**, **Appearance Theme**, **Text Size (UI Scale)**, **Refresh Rate**, and **CPU Graph Time Window (30s / 45s / 60s)**.
 
 ### Portable Mode
-By default, configuration is stored at `%LocalAppData%\CoreOptimizer\config.json`.  
-If you place a `config.json` file next to `CoreOptimizer.exe`, Core Optimizer runs in portable mode using that local file.
+By default, settings and rules are stored at `%LocalAppData%\CoreOptimizer\config.json`.  
+If you place a `config.json` file in the same folder as `CoreOptimizer.exe`, Core Optimizer runs in portable mode using that file.
 
-### Note on Kernel Anti-Cheat Games
-Games protected by kernel-level anti-cheat drivers (e.g., Riot Vanguard, Easy Anti-Cheat, BattlEye) block `OpenProcess` / `SetProcessAffinityMask` from all user-mode utilities (`ACCESS_DENIED`). For protected apps, Core Optimizer shows a `Needs Admin` status indicator and skips repeated calls safely.
+### Important Note: Kernel-Level Anti-Cheat Games
+Games protected by kernel-level anti-cheat drivers (e.g., Riot Vanguard, Easy Anti-Cheat, BattlEye) block `OpenProcess` / `SetProcessAffinityMask` calls from user-mode utilities (`ACCESS_DENIED`). For protected apps, Core Optimizer safely displays `Needs Admin` and skips repeated calls.
 
 ---
 
@@ -48,12 +54,19 @@ Games protected by kernel-level anti-cheat drivers (e.g., Riot Vanguard, Easy An
 ### Requirements
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows 10/11 (x64)
 
-### Customize Developer Contact Info (Optional)
-Edit [`src/CoreOptimizer.App/DeveloperInfo.cs`](src/CoreOptimizer.App/DeveloperInfo.cs) to set your GitHub URL, email, and website before building.
+### Customizing UI Text & Developer Links
+- UI copy (Korean / English): [`src/CoreOptimizer.App/Resources/Strings.ko.xaml`](src/CoreOptimizer.App/Resources/Strings.ko.xaml) and [`src/CoreOptimizer.App/Resources/Strings.en.xaml`](src/CoreOptimizer.App/Resources/Strings.en.xaml) (keep matching `x:Key` names in both dictionaries).
+- Developer links & metadata: [`src/CoreOptimizer.App/DeveloperInfo.cs`](src/CoreOptimizer.App/DeveloperInfo.cs).
 
 ### Run Tests & Build Single-File Executable
 ```powershell
 dotnet test CoreOptimizer.sln -c Release
 .\build-release.ps1
 ```
-Output is placed in `dist\CoreOptimizer.exe` along with `dist\CoreOptimizer.exe.sha256`.
+Output is written to `dist\CoreOptimizer.exe` along with `dist\CoreOptimizer.exe.sha256`.
+
+---
+
+## License
+- Licensed under the [MIT License](LICENSE).
+- Embedded font notices are listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
