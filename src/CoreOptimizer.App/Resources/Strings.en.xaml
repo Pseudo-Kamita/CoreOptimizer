@@ -108,12 +108,16 @@
     <sys:String x:Key="GroupPCores">P-Cores (Performance)</sys:String>
     <sys:String x:Key="GroupECores">E-Cores (Efficiency)</sys:String>
     <sys:String x:Key="GroupLpECores">LP E-Cores (Low Power)</sys:String>
+    <sys:String x:Key="GroupCcd0">CCD 0</sys:String>
+    <sys:String x:Key="GroupCcd1">CCD 1</sys:String>
     <sys:String x:Key="GroupStandardCores">CPU Cores</sys:String>
 
     <sys:String x:Key="MonitorTotalCpu">Total CPU</sys:String>
     <sys:String x:Key="MonitorPCoreAvg">P-Cores Avg</sys:String>
     <sys:String x:Key="MonitorECoreAvg">E-Cores Avg</sys:String>
     <sys:String x:Key="MonitorLpECoreAvg">LP E-Cores Avg</sys:String>
+    <sys:String x:Key="MonitorCcd0Avg">CCD 0 Avg</sys:String>
+    <sys:String x:Key="MonitorCcd1Avg">CCD 1 Avg</sys:String>
     <sys:String x:Key="MonitorActiveParked">Active / Parked</sys:String>
     <sys:String x:Key="MonitorArchitecture">Detected Topology</sys:String>
     <sys:String x:Key="MonitorOverviewTitle">Recent CPU Utilization</sys:String>

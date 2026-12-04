@@ -19,7 +19,7 @@
 
     <Window.Resources>
         <Style x:Key="CoreTileToggleStyle" TargetType="ToggleButton">
-            <Setter Property="Width" Value="82" />
+            <Setter Property="MinWidth" Value="88" />
             <Setter Property="Height" Value="58" />
             <Setter Property="Margin" Value="4" />
             <Setter Property="Cursor" Value="Hand" />
@@ -176,7 +176,37 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Standard / Dual-CCD Cores -->
+                <!-- CCD 0 (Multi-CCD / AMD Ryzen) -->
+                <Border x:Name="Ccd0GroupBorder" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource GroupCcd0}" FontSize="{DynamicResource FontSizeBase}" FontWeight="Bold"
+                                   Foreground="{DynamicResource BrushCoreP}" Margin="4,0,0,6" />
+                        <ItemsControl x:Name="Ccd0ItemsControl" ItemTemplate="{StaticResource CoreTileTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- CCD 1 (Multi-CCD / AMD Ryzen) -->
+                <Border x:Name="Ccd1GroupBorder" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource GroupCcd1}" FontSize="{DynamicResource FontSizeBase}" FontWeight="Bold"
+                                   Foreground="{DynamicResource BrushCoreCcd}" Margin="4,0,0,6" />
+                        <ItemsControl x:Name="Ccd1ItemsControl" ItemTemplate="{StaticResource CoreTileTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Standard Cores -->
                 <Border x:Name="StandardCoreGroupBorder" Style="{StaticResource CardBorderStyle}" Padding="12">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource GroupStandardCores}" FontSize="{DynamicResource FontSizeBase}" FontWeight="Bold"

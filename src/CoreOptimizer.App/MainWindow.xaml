@@ -633,6 +633,22 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160"
+                            Visibility="{Binding IsMultiCcd, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorCcd0Avg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushCoreP}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Ccd0AvgDisplay}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" Foreground="{DynamicResource BrushCoreP}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160"
+                            Visibility="{Binding IsMultiCcd, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource MonitorCcd1Avg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushCoreCcd}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Ccd1AvgDisplay}" FontSize="{DynamicResource FontSizeHero}" FontWeight="Bold" Foreground="{DynamicResource BrushCoreCcd}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
                     <Border Style="{StaticResource CardBorderStyle}" Padding="16,11" Margin="0,0,10,6" MinWidth="160">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource MonitorActiveParked}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
@@ -675,6 +691,14 @@
                                 <TextBlock Text="{DynamicResource MonitorPCoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,14,0" />
                                 <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushCoreE}" Margin="0,0,5,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{DynamicResource MonitorECoreAvg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                        Visibility="{Binding IsMultiCcd, Converter={StaticResource BoolToVis}}">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushCoreP}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource MonitorCcd0Avg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,14,0" />
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushCoreCcd}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource MonitorCcd1Avg}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextSecondary}" />
                             </StackPanel>
                         </Grid>
 

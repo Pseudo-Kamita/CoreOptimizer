@@ -170,21 +170,64 @@ public static class CpuTopologyDetector
             }
         }
 
-        CoreKind ClassifyCoreKind(byte effClass)
+        // On 3-tier Intel hybrids (Meteor Lake / Panther Lake), Windows 11 often assigns the same
+        // EfficiencyClass to both compute E-cores and SoC-tile LP-E cores; split them via LLC membership
+        // only when lower-tier cores appear both inside and outside P-core LLC domains.
+        HashSet<(ushort Group, byte Llc)>? pCoreLlcs = null;
+        bool splitLowerTierByLlc = false;
+        if (archKind == CpuArchitectureKind.Hybrid && distinctEfficiencyClasses.Count == 2)
+        {
+            byte pEff = distinctEfficiencyClasses[0];
+            byte lowerEff = distinctEfficiencyClasses[1];
+            pCoreLlcs = ordered
+                .Where(e => e.EfficiencyClass == pEff)
+                .Select(e => (e.Group, e.LastLevelCacheIndex))
+                .ToHashSet();
+
+            bool hasSharedLlcLower = false;
+            bool hasSeparateLlcLower = false;
+            foreach (var e in ordered)
+            {
+                if (e.EfficiencyClass != lowerEff) continue;
+                if (pCoreLlcs.Contains((e.Group, e.LastLevelCacheIndex)))
+                {
+                    hasSharedLlcLower = true;
+                }
+                else
+                {
+                    hasSeparateLlcLower = true;
+                }
+            }
+
+            splitLowerTierByLlc = hasSharedLlcLower && hasSeparateLlcLower;
+        }
+
+        CoreKind ClassifyCoreKind(RawCpuSetEntry entry)
         {
             if (archKind != CpuArchitectureKind.Hybrid)
             {
                 return CoreKind.Standard;
             }
 
+            byte effClass = entry.EfficiencyClass;
             if (distinctEfficiencyClasses.Count == 2)
             {
-                return effClass == distinctEfficiencyClasses[0]
-                    ? CoreKind.Performance
-                    : CoreKind.Efficiency;
+                if (effClass == distinctEfficiencyClasses[0])
+                {
+                    return CoreKind.Performance;
+                }
+
+                if (splitLowerTierByLlc &&
+                    pCoreLlcs is not null &&
+                    !pCoreLlcs.Contains((entry.Group, entry.LastLevelCacheIndex)))
+                {
+                    return CoreKind.LowPowerEfficiency;
+                }
+
+                return CoreKind.Efficiency;
             }
 
-            // 3+ efficiency tiers (e.g. Meteor Lake: P > E > LP-E)
+            // 3+ efficiency tiers (e.g. Meteor Lake / Panther Lake: P > E > LP-E)
             if (effClass == distinctEfficiencyClasses[0])
             {
                 return CoreKind.Performance;
@@ -205,7 +248,7 @@ public static class CpuTopologyDetector
 
         foreach (var entry in ordered)
         {
-            CoreKind kind = ClassifyCoreKind(entry.EfficiencyClass);
+            CoreKind kind = ClassifyCoreKind(entry);
             var physKey = (entry.Group, entry.CoreIndex);
 
             bool isSmtSibling;

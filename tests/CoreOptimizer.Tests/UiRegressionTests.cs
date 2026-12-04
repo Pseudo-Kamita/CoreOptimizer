@@ -321,4 +321,28 @@ public sealed class UiRegressionTests
         XElement websiteCard = websiteValue.Ancestors(WpfNs + "Border").First();
         Assert.Equal("{Binding HasWebsiteUrl, Converter={StaticResource BoolToVis}}", (string?)websiteCard.Attribute("Visibility"));
     }
+
+    [Fact]
+    public void MultiCcdMonitorAndAdvancedDialogGroupControlsExist()
+    {
+        string root = FindRepoRoot();
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        var advDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Views", "AdvancedCoreDialog.xaml"));
+
+        var mainTexts = mainDoc.Descendants(WpfNs + "TextBlock")
+            .Select(tb => (string?)tb.Attribute("Text"))
+            .Where(t => !string.IsNullOrEmpty(t))
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("{DynamicResource MonitorCcd0Avg}", mainTexts);
+        Assert.Contains("{DynamicResource MonitorCcd1Avg}", mainTexts);
+        Assert.Contains("{Binding Ccd0AvgDisplay}", mainTexts);
+        Assert.Contains("{Binding Ccd1AvgDisplay}", mainTexts);
+
+        var borderNames = advDoc.Descendants(WpfNs + "Border")
+            .Select(b => (string?)b.Attribute(XamlNs + "Name"))
+            .Where(n => !string.IsNullOrEmpty(n))
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("Ccd0GroupBorder", borderNames);
+        Assert.Contains("Ccd1GroupBorder", borderNames);
+    }
 }

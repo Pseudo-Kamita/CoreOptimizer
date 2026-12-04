@@ -231,4 +231,94 @@ public sealed class CpuTopologyTests
                 live.ResolveMask(CorePreset.ECoresOnly));
         }
     }
+
+    [Fact]
+    public void Analyze_PantherLake_DetectsThreeTiersWhenEAndLpEShareEfficiencyClass()
+    {
+        // Panther Lake (e.g., 4P no-HT eff=1 llc=0 + 8E eff=0 llc=0 + 4 SoC LP-E eff=0 llc=1)
+        var entries = new List<RawCpuSetEntry>();
+        for (byte c = 0; c < 4; c++)
+        {
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 0, 0, 1, false));
+        }
+        for (byte c = 4; c < 12; c++)
+        {
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 0, 0, 0, false));
+        }
+        for (byte c = 12; c < 16; c++)
+        {
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 1, 0, 0, false));
+        }
+
+        var topo = CpuTopologyDetector.Analyze("Intel Core Ultra Panther Lake", entries);
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, topo.ArchitectureKind);
+        Assert.Equal(4, topo.PCorePhysicalCount);
+        Assert.Equal(4, topo.PCoreLogicalCount);
+        Assert.Equal(8, topo.ECorePhysicalCount);
+        Assert.Equal(8, topo.ECoreLogicalCount);
+        Assert.Equal(4, topo.LpECorePhysicalCount);
+        Assert.Equal(4, topo.LpECoreLogicalCount);
+        Assert.False(topo.HasPCoreSmt);
+        Assert.True(topo.HasLpECores);
+
+        ulong pMask = topo.ResolveMask(CorePreset.PCoresOnly);
+        ulong eMask = topo.ResolveMask(CorePreset.ECoresOnly);
+        ulong lpEMask = topo.ResolveMask(CorePreset.LpECoresOnly);
+
+        Assert.Equal(0x000FUL, pMask);
+        Assert.Equal(0xFFF0UL, eMask);
+        Assert.Equal(0xF000UL, lpEMask);
+        Assert.DoesNotContain(CorePreset.PCoresPhysicalOnly, topo.GetAvailablePresets());
+        Assert.Contains(CorePreset.LpECoresOnly, topo.GetAvailablePresets());
+    }
+
+    [Fact]
+    public void Analyze_LunarLake_OffTileEfficiencyCoresOnly_StaysTwoTier()
+    {
+        // Lunar Lake: 4P (eff=1, llc=0) + 4 E/LP-E on separate LLC (eff=0, llc=1), no compute-tile E-cores
+        var entries = new List<RawCpuSetEntry>();
+        for (byte c = 0; c < 4; c++)
+        {
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 0, 0, 1, false));
+        }
+        for (byte c = 4; c < 8; c++)
+        {
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c), 0, c, c, 1, 0, 0, false));
+        }
+
+        var topo = CpuTopologyDetector.Analyze("Intel Core Ultra 7 258V", entries);
+
+        Assert.Equal(CpuArchitectureKind.Hybrid, topo.ArchitectureKind);
+        Assert.Equal(4, topo.PCorePhysicalCount);
+        Assert.Equal(4, topo.ECorePhysicalCount);
+        Assert.Equal(0, topo.LpECorePhysicalCount);
+        Assert.False(topo.HasLpECores);
+    }
+
+    [Fact]
+    public void Analyze_Amd9950X3D_NonContiguousLlcIndices_DetectsDualCcdAndCpuSets()
+    {
+        // Windows often reports LastLevelCacheIndex = 0 for CCD0 (LPs 0..15) and 16 for CCD1 (LPs 16..31)
+        var entries = new List<RawCpuSetEntry>();
+        for (int c = 0; c < 16; c++)
+        {
+            byte coreIdx = (byte)(c * 2);
+            byte llc = (byte)(c < 8 ? 0 : 16);
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c * 2), 0, (byte)(c * 2), coreIdx, llc, 0, 0, false));
+            entries.Add(new RawCpuSetEntry((uint)(0x100 + c * 2 + 1), 0, (byte)(c * 2 + 1), coreIdx, llc, 0, 0, false));
+        }
+
+        var topo = CpuTopologyDetector.Analyze("AMD Ryzen 9 9950X3D", entries);
+
+        Assert.Equal(CpuArchitectureKind.MultiCcd, topo.ArchitectureKind);
+        Assert.Equal(2, topo.CcdCount);
+        Assert.Equal(0x0000FFFFUL, topo.ResolveMask(CorePreset.Ccd0Only));
+        Assert.Equal(0xFFFF0000UL, topo.ResolveMask(CorePreset.Ccd1Only));
+        Assert.Equal(CorePreset.Ccd0Only, topo.GetDefaultSuggestedPreset());
+
+        uint[] ccd0CpuSetIds = topo.ResolveCpuSetIds(CorePreset.Ccd0Only);
+        Assert.Equal(16, ccd0CpuSetIds.Length);
+        Assert.Equal(Enumerable.Range(0, 16).Select(i => (uint)(0x100 + i)).ToArray(), ccd0CpuSetIds);
+    }
 }

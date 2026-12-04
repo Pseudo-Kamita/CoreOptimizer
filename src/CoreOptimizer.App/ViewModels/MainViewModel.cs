@@ -44,6 +44,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _pCoreAvgDisplay = "0%";
     private string _eCoreAvgDisplay = "0%";
     private string _lpECoreAvgDisplay = "0%";
+    private string _ccd0AvgDisplay = "0%";
+    private string _ccd1AvgDisplay = "0%";
     private string _activeParkedDisplay = "-";
 
     private IReadOnlyList<double> _overviewPrimaryHistory = Array.Empty<double>();
@@ -278,7 +280,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
                 _cpuMonitor.SetHistoryCapacity(normalized);
                 OverviewPrimaryHistory = Array.Empty<double>();
-                OverviewSecondaryHistory = HasHybridTopology ? Array.Empty<double>() : null;
+                OverviewSecondaryHistory = (HasHybridTopology || IsMultiCcd) ? Array.Empty<double>() : null;
                 foreach (var tile in CoreMonitorTiles)
                 {
                     tile.History = Array.Empty<double>();
@@ -495,6 +497,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         private set => SetProperty(ref _lpECoreAvgDisplay, value);
     }
 
+    public string Ccd0AvgDisplay
+    {
+        get => _ccd0AvgDisplay;
+        private set => SetProperty(ref _ccd0AvgDisplay, value);
+    }
+
+    public string Ccd1AvgDisplay
+    {
+        get => _ccd1AvgDisplay;
+        private set => SetProperty(ref _ccd1AvgDisplay, value);
+    }
+
     public string ActiveParkedDisplay
     {
         get => _activeParkedDisplay;
@@ -513,12 +527,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         private set => SetProperty(ref _overviewSecondaryHistory, value);
     }
 
-    public MediaBrush OverviewPrimaryBrush => HasHybridTopology
+    public MediaBrush OverviewPrimaryBrush => (HasHybridTopology || IsMultiCcd)
         ? ThemeBrushHelper.Resolve("BrushCoreP", MediaColor.FromRgb(75, 116, 160))
         : ThemeBrushHelper.Resolve("BrushAccent", MediaColor.FromRgb(0, 103, 192));
 
-    public MediaBrush OverviewSecondaryBrush =>
-        ThemeBrushHelper.Resolve("BrushCoreE", MediaColor.FromRgb(72, 132, 123));
+    public MediaBrush OverviewSecondaryBrush => IsMultiCcd
+        ? ThemeBrushHelper.Resolve("BrushCoreCcd", MediaColor.FromRgb(109, 91, 208))
+        : ThemeBrushHelper.Resolve("BrushCoreE", MediaColor.FromRgb(72, 132, 123));
 
     public event Action<int>? ActiveRuleCountChanged;
 
@@ -555,12 +570,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         PCoreAvgDisplay = $"{cpu.PCoreAveragePercent:F1}%";
         ECoreAvgDisplay = $"{cpu.ECoreAveragePercent:F1}%";
         LpECoreAvgDisplay = $"{cpu.LpECoreAveragePercent:F1}%";
+        if (cpu.CcdAveragePercents.Count >= 2)
+        {
+            Ccd0AvgDisplay = $"{cpu.CcdAveragePercents[0]:F1}%";
+            Ccd1AvgDisplay = $"{cpu.CcdAveragePercents[1]:F1}%";
+        }
         ActiveParkedDisplay = $"{cpu.ActiveCount} / {cpu.ParkedCount}";
 
         if (HasHybridTopology)
         {
             OverviewPrimaryHistory = cpu.PCoreHistory;
             OverviewSecondaryHistory = cpu.ECoreHistory;
+        }
+        else if (IsMultiCcd && Topology.CcdCount >= 2)
+        {
+            OverviewPrimaryHistory = cpu.Ccd0History;
+            OverviewSecondaryHistory = cpu.Ccd1History;
         }
         else
         {

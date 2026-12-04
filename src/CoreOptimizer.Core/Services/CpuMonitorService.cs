@@ -20,6 +20,8 @@ public sealed class CpuSnapshot
     public IReadOnlyList<double> TotalHistory { get; init; } = Array.Empty<double>();
     public IReadOnlyList<double> PCoreHistory { get; init; } = Array.Empty<double>();
     public IReadOnlyList<double> ECoreHistory { get; init; } = Array.Empty<double>();
+    public IReadOnlyList<double> Ccd0History { get; init; } = Array.Empty<double>();
+    public IReadOnlyList<double> Ccd1History { get; init; } = Array.Empty<double>();
     public int ParkedCount { get; init; }
     public int ActiveCount { get; init; }
 }
@@ -34,9 +36,11 @@ public sealed class CpuMonitorService
     private Queue<double> _totalHistory;
     private Queue<double> _pCoreHistory;
     private Queue<double> _eCoreHistory;
+    private Queue<double> _ccd0History;
+    private Queue<double> _ccd1History;
 
     private SystemProcessorPerfSample[]? _previousSamples;
-    private Dictionary<int, bool> _parkedMap = new();
+    private Dictionary<(ushort Group, int LogicalProcessorIndex), bool> _parkedMap = new();
     private int _sampleCount;
 
     public CpuMonitorService(CpuTopology topology, int historyCapacity = HistoryCapacity)
@@ -52,10 +56,12 @@ public sealed class CpuMonitorService
         _totalHistory = new Queue<double>(_historyCapacity);
         _pCoreHistory = new Queue<double>(_historyCapacity);
         _eCoreHistory = new Queue<double>(_historyCapacity);
+        _ccd0History = new Queue<double>(topology.CcdCount >= 2 ? _historyCapacity : 0);
+        _ccd1History = new Queue<double>(topology.CcdCount >= 2 ? _historyCapacity : 0);
 
         foreach (var lp in topology.LogicalProcessors)
         {
-            _parkedMap[lp.LogicalProcessorIndex] = lp.IsParked;
+            _parkedMap[(lp.Group, lp.LogicalProcessorIndex)] = lp.IsParked;
         }
 
         // Prime initial baseline sample so the first UI sample shows real values
@@ -77,6 +83,8 @@ public sealed class CpuMonitorService
         _totalHistory = new Queue<double>(_historyCapacity);
         _pCoreHistory = new Queue<double>(_historyCapacity);
         _eCoreHistory = new Queue<double>(_historyCapacity);
+        _ccd0History = new Queue<double>(_topology.CcdCount >= 2 ? _historyCapacity : 0);
+        _ccd1History = new Queue<double>(_topology.CcdCount >= 2 ? _historyCapacity : 0);
         for (int i = 0; i < _perCoreHistory.Length; i++)
         {
             _perCoreHistory[i] = new Queue<double>(_historyCapacity);
@@ -121,7 +129,7 @@ public sealed class CpuMonitorService
             var rawSets = CpuTopologyDetector.QueryRawCpuSets();
             foreach (var entry in rawSets)
             {
-                _parkedMap[entry.LogicalProcessorIndex] = entry.IsParked;
+                _parkedMap[(entry.Group, entry.LogicalProcessorIndex)] = entry.IsParked;
             }
         }
 
@@ -135,7 +143,7 @@ public sealed class CpuMonitorService
         {
             var lp = _topology.LogicalProcessors[i];
             double util = i < usages.Length ? usages[i] : 0.0;
-            bool isParked = _parkedMap.TryGetValue(lp.LogicalProcessorIndex, out bool p) ? p : lp.IsParked;
+            bool isParked = _parkedMap.TryGetValue((lp.Group, lp.LogicalProcessorIndex), out bool p) ? p : lp.IsParked;
             if (isParked) parkedCount++;
 
             AppendSample(_perCoreHistory[i], util);
@@ -155,8 +163,6 @@ public sealed class CpuMonitorService
                 case CoreKind.LowPowerEfficiency:
                     lpESum += util;
                     lpECount++;
-                    eSum += util;
-                    eCount++;
                     break;
                 case CoreKind.Standard when lp.CcdIndex >= 0 && lp.CcdIndex < ccdSums.Length:
                     ccdSums[lp.CcdIndex] += util;
@@ -174,10 +180,18 @@ public sealed class CpuMonitorService
         double totalAvg = count > 0 ? totalSum / count : 0;
         double pAvg = pCount > 0 ? pSum / pCount : 0;
         double eAvg = eCount > 0 ? eSum / eCount : 0;
+        double eCombinedAvg = (eCount + lpECount) > 0
+            ? (eSum + lpESum) / (eCount + lpECount)
+            : 0;
 
         AppendSample(_totalHistory, totalAvg);
         AppendSample(_pCoreHistory, pAvg);
-        AppendSample(_eCoreHistory, eAvg);
+        AppendSample(_eCoreHistory, eCombinedAvg);
+        if (ccdAvgs.Length >= 2)
+        {
+            AppendSample(_ccd0History, ccdAvgs[0]);
+            AppendSample(_ccd1History, ccdAvgs[1]);
+        }
 
         return new CpuSnapshot
         {
@@ -190,6 +204,8 @@ public sealed class CpuMonitorService
             TotalHistory = _totalHistory.ToArray(),
             PCoreHistory = _pCoreHistory.ToArray(),
             ECoreHistory = _eCoreHistory.ToArray(),
+            Ccd0History = _ccd0History.ToArray(),
+            Ccd1History = _ccd1History.ToArray(),
             ParkedCount = parkedCount,
             ActiveCount = count - parkedCount
         };

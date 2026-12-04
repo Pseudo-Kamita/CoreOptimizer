@@ -56,6 +56,8 @@ public partial class AdvancedCoreDialog : Window
         var pTiles = new List<SelectableCoreTile>();
         var eTiles = new List<SelectableCoreTile>();
         var lpETiles = new List<SelectableCoreTile>();
+        var ccd0Tiles = new List<SelectableCoreTile>();
+        var ccd1Tiles = new List<SelectableCoreTile>();
         var stdTiles = new List<SelectableCoreTile>();
 
         foreach (var lp in _topology.LogicalProcessors)
@@ -76,7 +78,18 @@ public partial class AdvancedCoreDialog : Window
                     lpETiles.Add(tile);
                     break;
                 default:
-                    stdTiles.Add(tile);
+                    if (lp.CcdIndex == 0)
+                    {
+                        ccd0Tiles.Add(tile);
+                    }
+                    else if (lp.CcdIndex == 1)
+                    {
+                        ccd1Tiles.Add(tile);
+                    }
+                    else
+                    {
+                        stdTiles.Add(tile);
+                    }
                     break;
             }
         }
@@ -84,11 +97,15 @@ public partial class AdvancedCoreDialog : Window
         PCoreGroupBorder.Visibility = pTiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ECoreGroupBorder.Visibility = eTiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         LpECoreGroupBorder.Visibility = lpETiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Ccd0GroupBorder.Visibility = ccd0Tiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Ccd1GroupBorder.Visibility = ccd1Tiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         StandardCoreGroupBorder.Visibility = stdTiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         PCoreItemsControl.ItemsSource = pTiles;
         ECoreItemsControl.ItemsSource = eTiles;
         LpECoreItemsControl.ItemsSource = lpETiles;
+        Ccd0ItemsControl.ItemsSource = ccd0Tiles;
+        Ccd1ItemsControl.ItemsSource = ccd1Tiles;
         StandardCoreItemsControl.ItemsSource = stdTiles;
     }
 

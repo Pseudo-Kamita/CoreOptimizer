@@ -13,10 +13,10 @@
 ## Features
 
 - **Strict Opt-In Enforcement**: Core rules are applied strictly to programs you explicitly **Save**. Unconfigured background apps and your Windows power plan are **never** altered.
-- **Automatic CPU Topology Detection**: Uses Windows `GetSystemCpuSetInformation` to automatically recognize:
-  - **Intel Hybrid (P+E / LP-E)** desktops & laptops (e.g., i7-13700K, i9-13900K, Core Ultra Lunar Lake / Meteor Lake / Arrow Lake)
-  - **AMD Multi-CCD** (e.g., Ryzen 9 7950X3D / 9950X3D — CCD 0 / CCD 1)
-  - **Standard Homogeneous CPUs**: Displays an upfront notice that performance gains are very limited on non-hybrid, single-CCD processors.
+- **Automatic CPU Topology Detection**: Automatically detects your CPU architecture via the Windows `GetSystemCpuSetInformation` API.
+  - **Intel Hybrid (P+E / LP-E):** Supported on both desktops and laptops (e.g., i7-13700K, Core Ultra 285K, 270K Plus, Lunar Lake / Meteor Lake / Arrow Lake / Panther Lake).
+  - **AMD Dual-CCD (CCD 0 / CCD 1):** Supported on both desktops and laptops (e.g., Ryzen 9 7950X3D / 9950X3D and other models that benefit from CCD 0 / CCD 1 separation).
+  - **Standard Homogeneous (Single-Tier) CPUs:** Displays an upfront notice that performance gains may be limited on non-hybrid, single-CCD processors (still usable for basic core pinning / core isolation).
 - **Two-Pane Workflow & Advanced Controls**:
   1. In **Running Programs (Unconfigured)**, pick a quick preset (`P-Cores Only`, `P-Cores Physical (No-HT)`, `E-Cores Only`, `Low-Power E-Cores Only`, `CCD 0 Only`, etc.) or click **Advanced** to toggle individual logical cores.
   2. Click **Advanced** optionally to configure **Hard Affinity** vs **Soft CPU Sets**, **CPU Priority**, and **Efficiency Mode (EcoQoS)**.
