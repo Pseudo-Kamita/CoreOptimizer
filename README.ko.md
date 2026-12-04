@@ -16,7 +16,7 @@
   - 사용자가 직접 설정하고 **저장**한 프로그램에만 코어 설정이 적용됩니다.
   - 설정하지 않은 프로그램, 백그라운드 앱, Windows 전원 모드는 **절대** 임의로 건드리지 않습니다.
 - **CPU 구조 자동 감지**: Windows `GetSystemCpuSetInformation` API를 통해 CPU 구조를 자동 판별합니다.
-  - **Intel 하이브리드 (P+E / LP-E)의 경우 :** 데스크톱 및 노트북 (예: i7-13700K, i9-13900K, Lunar Lake / Meteor Lake / Arrow Lake / Panther Lake 등) 모두 사용 가능합니다.
+  - **Intel 하이브리드 (P+E / LP-E)의 경우 :** 데스크톱 및 노트북 (예: i7-13700K, 285K, 270K Plus, Lunar Lake / Meteor Lake / Arrow Lake / Panther Lake 등) 모두 사용 가능합니다.
   - **AMD 듀얼 CCD (CCD 0 / CCD 1)의 경우 :** 데스크톱 및 노트북 (예: Ryzen 9 7950X3D / 9950X3D — CCD 0 / CCD 1 구분이 필요한 모델) 모두 사용 가능합니다.
   - **일반 단일구조 범용 CPU의 경우 :** 하이브리드/멀티 CCD 구조가 아닌 CPU에서는 성능 이익이 제한적일 수 있음을 사전 안내합니다.(단순 코어 파킹 용도 활용은 가능합니다)
 - **2단 관리 화면 및 세부 제어**:
