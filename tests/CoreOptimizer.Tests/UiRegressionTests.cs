@@ -40,7 +40,7 @@ public sealed class UiRegressionTests
             .Any(setter => string.Equals((string?)setter.Attribute("Property"), "Foreground", StringComparison.Ordinal));
         Assert.False(hasForegroundSetter, "Implicit TextBlock style must not hardcode Foreground so button/pill Foreground inheritance works.");
 
-        foreach (string styleKey in new[] { "BaseButtonStyle", "PrimaryButtonStyle", "DangerButtonStyle", "NavTabStyle", "OptionPillStyle" })
+        foreach (string styleKey in new[] { "BaseButtonStyle", "PrimaryButtonStyle", "DangerButtonStyle", "NavTabStyle", "OptionPillStyle", "BylineBadgeButtonStyle" })
         {
             XElement style = themeDoc.Descendants(WpfNs + "Style")
                 .Single(s => (string?)s.Attribute(XamlNs + "Key") == styleKey);
@@ -344,5 +344,55 @@ public sealed class UiRegressionTests
             .ToHashSet(StringComparer.Ordinal);
         Assert.Contains("Ccd0GroupBorder", borderNames);
         Assert.Contains("Ccd1GroupBorder", borderNames);
+    }
+
+    [Fact]
+    public void CheckMarkIsCenteredAndByWookBadgeOpensDeveloperInfo()
+    {
+        string root = FindRepoRoot();
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+
+        XElement checkBoxStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "AdaptiveCheckBoxStyle");
+        XElement checkBoxBorder = checkBoxStyle.Descendants(WpfNs + "Border")
+            .Single(b => (string?)b.Attribute(XamlNs + "Name") == "Box");
+        Assert.Equal("18", (string?)checkBoxBorder.Attribute("Width"));
+        Assert.Equal("18", (string?)checkBoxBorder.Attribute("Height"));
+
+        XElement checkMarkPath = checkBoxStyle.Descendants(WpfNs + "Path")
+            .Single(p => (string?)p.Attribute(XamlNs + "Name") == "CheckMark");
+        Assert.Equal("Center", (string?)checkMarkPath.Attribute("HorizontalAlignment"));
+        Assert.Equal("Center", (string?)checkMarkPath.Attribute("VerticalAlignment"));
+        Assert.Equal("None", (string?)checkMarkPath.Attribute("Stretch"));
+        Assert.Equal("Round", (string?)checkMarkPath.Attribute("StrokeLineJoin"));
+
+        XElement titleRow = mainDoc.Descendants(WpfNs + "StackPanel")
+            .Single(sp => (string?)sp.Attribute(XamlNs + "Name") == "HeaderTitleRow");
+        XElement byWookButton = titleRow.Descendants(WpfNs + "RadioButton")
+            .Single(rb => (string?)rb.Attribute(XamlNs + "Name") == "ByWookDevButton");
+        Assert.Equal("MainNav", (string?)byWookButton.Attribute("GroupName"));
+        Assert.Equal("3", (string?)byWookButton.Attribute("Tag"));
+        Assert.Equal("{StaticResource BylineBadgeButtonStyle}", (string?)byWookButton.Attribute("Style"));
+        Assert.Equal("{DynamicResource TooltipDeveloperInfo}", (string?)byWookButton.Attribute("ToolTip"));
+
+        Assert.DoesNotContain(
+            mainDoc.Descendants(WpfNs + "RadioButton"),
+            rb => (string?)rb.Attribute(XamlNs + "Name") == "TabDeveloperRadio");
+
+        var navTabNames = mainDoc.Descendants(WpfNs + "RadioButton")
+            .Where(rb => (string?)rb.Attribute("Style") == "{StaticResource NavTabStyle}")
+            .Select(rb => (string?)rb.Attribute(XamlNs + "Name"))
+            .ToList();
+        Assert.Equal(new[] { "TabProgramsRadio", "TabMonitorRadio", "TabSettingsRadio" }, navTabNames);
+
+        string devInfoText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "DeveloperInfo.cs"));
+        Assert.Contains("Version = \"v1.0.1\"", devInfoText, StringComparison.Ordinal);
+
+        string appCsproj = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "CoreOptimizer.App.csproj"));
+        Assert.Contains("<Version>1.0.1</Version>", appCsproj, StringComparison.Ordinal);
+
+        string manifest = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "app.manifest"));
+        Assert.Contains("version=\"1.0.1.0\"", manifest, StringComparison.Ordinal);
     }
 }

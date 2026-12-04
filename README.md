@@ -67,6 +67,19 @@ Output is written to `dist\CoreOptimizer.exe` along with `dist\CoreOptimizer.exe
 
 ---
 
+## Changelog
+
+### v1.0.1
+- **UI Polish**: Centered the checkbox checkmark geometry so it sits symmetrically inside each checkbox.
+- **Cleaner Navigation Bar**: Removed the standalone `Developer` tab from the navigation strip and made the header `by Wook` badge clickable to open Developer Info directly.
+- **Intel 3-Tier Hybrid (Panther Lake / Meteor Lake) Detection**: Separated Compute E-cores and SoC-tile LP-E cores using Last-Level Cache (LLC) sharing even when Windows 11 reports identical `EfficiencyClass` values, and tracked E-Core and LP-E averages independently in CPU Monitor.
+- **AMD Dual-CCD Support Enhancements**: Added `CCD 0 Avg` / `CCD 1 Avg` KPI cards and dual comparison sparkline graphs in CPU Monitor, separated `CCD 0` / `CCD 1` core groups in Advanced settings, and keyed parked-core lookups safely across processor groups.
+
+### v1.0.0
+- Initial public release: Automatic Intel Hybrid (P+E) and AMD Dual-CCD detection, two-pane per-app core management, live CPU Monitor, Korean/English localization, Light/Dark themes, and single-file portable distribution.
+
+---
+
 ## License
 - Licensed under the [MIT License](LICENSE).
 - Embedded font notices are listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).

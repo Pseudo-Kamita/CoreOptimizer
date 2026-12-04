@@ -124,15 +124,15 @@
                                Margin="0,0,12,0"
                                VerticalAlignment="Center" />
                         <TextBlock Text="{DynamicResource AppTitle}" FontSize="{DynamicResource FontSizeBrand}" FontWeight="Bold" VerticalAlignment="Center" />
-                        <Border Margin="10,0,0,0"
-                                Padding="8,2"
-                                CornerRadius="5"
-                                Background="{DynamicResource BrushBgSubtleChip}"
-                                BorderBrush="{DynamicResource BrushBorderSubtle}"
-                                BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource AppByline}" FontSize="{DynamicResource FontSizeBase}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
-                        </Border>
+                        <RadioButton x:Name="ByWookDevButton"
+                                     GroupName="MainNav"
+                                     Content="{DynamicResource AppByline}"
+                                     Style="{StaticResource BylineBadgeButtonStyle}"
+                                     ToolTip="{DynamicResource TooltipDeveloperInfo}"
+                                     Margin="10,0,0,0"
+                                     VerticalAlignment="Center"
+                                     Click="OnNavTabClicked"
+                                     Tag="3" />
                         <TextBlock Text="{DynamicResource AppSubtitle}"
                                    FontSize="{DynamicResource FontSizeBase}"
                                    Foreground="{DynamicResource BrushTextMuted}"
@@ -242,13 +242,7 @@
                              GroupName="MainNav"
                              Content="{DynamicResource NavSettings}"
                              Style="{StaticResource NavTabStyle}"
-                             Margin="0,0,6,0"
                              Click="OnNavTabClicked" Tag="2" />
-                <RadioButton x:Name="TabDeveloperRadio"
-                             GroupName="MainNav"
-                             Content="{DynamicResource NavDeveloper}"
-                             Style="{StaticResource NavTabStyle}"
-                             Click="OnNavTabClicked" Tag="3" />
             </StackPanel>
         </Border>
 

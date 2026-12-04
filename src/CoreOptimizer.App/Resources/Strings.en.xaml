@@ -15,6 +15,7 @@
     <sys:String x:Key="BtnDropAdmin">Drop Admin</sys:String>
     <sys:String x:Key="TooltipIsAdmin">Currently running with Administrator privileges. Click to restart as a standard user.</sys:String>
     <sys:String x:Key="TooltipNotAdmin">Currently running without Administrator privileges. Click to restart as Administrator.</sys:String>
+    <sys:String x:Key="TooltipDeveloperInfo">View Developer Info</sys:String>
     <sys:String x:Key="LangKorean">한국어</sys:String>
     <sys:String x:Key="LangEnglish">English</sys:String>
 
@@ -163,8 +164,8 @@
     <sys:String x:Key="ToastActionFailed">Action failed: {0}</sys:String>
     <sys:String x:Key="ToastAutostartUpdated">Autostart setting updated.</sys:String>
     <sys:String x:Key="SettingsAboutSection">About Core Optimizer</sys:String>
-    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.0 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
-    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.0 by Wook (MIT Open Source)</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.1 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.1 by Wook (MIT Open Source)</sys:String>
     <sys:String x:Key="SettingsAboutBullet1">Single portable executable with zero ads, paywall popups, or telemetry.</sys:String>
     <sys:String x:Key="SettingsAboutBullet2">Enforces cores strictly on programs you explicitly save.</sys:String>
     <sys:String x:Key="SettingsAboutBullet3">Never overrides or alters your Windows power plan.</sys:String>

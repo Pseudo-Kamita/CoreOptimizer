@@ -10,7 +10,7 @@ public static class DeveloperInfo
     public const string AppByline = "by Wook";
     public const string AppTitleWithAuthor = "Core Optimizer by Wook";
     public const string DeveloperName = "Wook";
-    public const string Version = "v1.0.0";
+    public const string Version = "v1.0.1";
     public const string License = "MIT License";
 
     // Developer contact links

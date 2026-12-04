@@ -69,6 +69,19 @@ dotnet test CoreOptimizer.sln -c Release
 
 ---
 
+## 변경 이력 (Changelog)
+
+### v1.0.1
+- **UI 개선**: 체크박스 내부 체크(✓) 표시가 박스 정중앙에 균형 있게 표시되도록 정렬과 도형 비율을 보정했습니다.
+- **상단 내비게이션 정리**: 탭 바의 `개발자 정보` 탭을 제거하고, 헤더의 `by Wook` 배지를 클릭해 개발자 정보 화면으로 바로 이동할 수 있도록 변경했습니다.
+- **Intel 3계층 하이브리드 (Panther Lake / Meteor Lake) 감지 강화**: Windows 11이 Compute E-코어와 SoC LP-E 코어를 동일한 `EfficiencyClass`로 보고하는 환경에서도 L3 캐시(LLC) 공유 여부를 기준으로 P / E / LP-E 코어를 분리 감지하고, 모니터의 E-코어 평균과 LP-E 평균을 독립 집계합니다.
+- **AMD 듀얼 CCD 지원 강화**: 멀티 CCD CPU에서 CPU 모니터의 `CCD 0 평균` / `CCD 1 평균` KPI 카드 및 비교 추이 그래프, 고급 코어 설정의 `CCD 0` / `CCD 1` 코어 그룹 분리 UI를 지원하며 멀티 프로세서 그룹 환경의 절전(Parked) 키 충돌을 방지했습니다.
+
+### v1.0.0
+- 최초 공개 릴리스: Intel 하이브리드(P+E) 및 AMD 듀얼 CCD 코어 자동 감지, 2단 프로그램 코어 관리, 실시간 코어 모니터, 한국어/영어 전환, 라이트/다크 테마, 단일 실행 파일 배포.
+
+---
+
 ## 라이선스
 - [MIT License](LICENSE)를 따릅니다.
 - 내장 글꼴 라이선스 및 고지 사항은 [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)에서 확인할 수 있습니다.

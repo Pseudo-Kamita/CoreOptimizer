@@ -56,9 +56,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
+          $hasNotes = Test-Path -LiteralPath "RELEASE_NOTES.md"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag dist/CoreOptimizer.exe dist/CoreOptimizer.exe.sha256 --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Failed to upload release assets" }
+            if ($hasNotes) {
+              gh release edit $tag --notes-file RELEASE_NOTES.md
+              if ($LASTEXITCODE -ne 0) { throw "Failed to update release notes" }
+            }
           } else {
-            gh release create $tag dist/CoreOptimizer.exe dist/CoreOptimizer.exe.sha256 --title "Core Optimizer $tag" --generate-notes
+            if ($hasNotes) {
+              gh release create $tag dist/CoreOptimizer.exe dist/CoreOptimizer.exe.sha256 --title "Core Optimizer $tag" --notes-file RELEASE_NOTES.md
+            } else {
+              gh release create $tag dist/CoreOptimizer.exe dist/CoreOptimizer.exe.sha256 --title "Core Optimizer $tag" --generate-notes
+            }
+            if ($LASTEXITCODE -ne 0) { throw "Failed to create GitHub Release" }
           }
