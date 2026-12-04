@@ -12,7 +12,7 @@
 
 ## 주요 기능
 
-- **철저한 사용자 지정 원칙 (Strict Opt-In)**:
+- **철저한 사용자 지정 (Strict Opt-In)**:
   - 사용자가 직접 설정하고 **저장**한 프로그램에만 코어 설정이 적용됩니다.
   - 설정하지 않은 프로그램, 백그라운드 앱, Windows 전원 모드는 **절대** 임의로 건드리지 않습니다.
 - **CPU 구조 자동 감지**: Windows `GetSystemCpuSetInformation` API를 통해 CPU 구조를 자동 판별합니다.
