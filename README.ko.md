@@ -1,4 +1,4 @@
-# Core Optimizer by Wook (한국어 안내)
+# Core Optimizer by Wook (한국어)
 
 [English Documentation (README.md)](README.md)
 
