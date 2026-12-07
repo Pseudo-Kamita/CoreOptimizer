@@ -50,19 +50,32 @@ public sealed class SortOption : ObservableObject
 
 public static class PresetDisplayHelper
 {
-    public static string GetPresetLabel(CorePreset preset) => preset switch
+    public static string GetPresetLabel(CorePreset preset, CpuTopology? topology = null)
     {
-        CorePreset.PCoresOnly => LocalizationService.Get("PresetPCoresOnly"),
-        CorePreset.PCoresPhysicalOnly => LocalizationService.Get("PresetPCoresPhysicalOnly"),
-        CorePreset.ECoresOnly => LocalizationService.Get("PresetECoresOnly"),
-        CorePreset.LpECoresOnly => LocalizationService.Get("PresetLpECoresOnly"),
-        CorePreset.Ccd0Only => LocalizationService.Get("PresetCcd0Only"),
-        CorePreset.Ccd1Only => LocalizationService.Get("PresetCcd1Only"),
-        CorePreset.PhysicalOnly => LocalizationService.Get("PresetPhysicalOnly"),
-        CorePreset.AllCores => LocalizationService.Get("PresetAllCores"),
-        CorePreset.Custom => LocalizationService.Get("PresetCustom"),
-        _ => preset.ToString()
-    };
+        if (topology?.IsAmdHybrid == true)
+        {
+            switch (preset)
+            {
+                case CorePreset.PCoresOnly: return LocalizationService.Get("PresetZenCoresOnly");
+                case CorePreset.PCoresPhysicalOnly: return LocalizationService.Get("PresetZenPhysicalOnly");
+                case CorePreset.ECoresOnly: return LocalizationService.Get("PresetZenCCoresOnly");
+            }
+        }
+
+        return preset switch
+        {
+            CorePreset.PCoresOnly => LocalizationService.Get("PresetPCoresOnly"),
+            CorePreset.PCoresPhysicalOnly => LocalizationService.Get("PresetPCoresPhysicalOnly"),
+            CorePreset.ECoresOnly => LocalizationService.Get("PresetECoresOnly"),
+            CorePreset.LpECoresOnly => LocalizationService.Get("PresetLpECoresOnly"),
+            CorePreset.Ccd0Only => LocalizationService.Get("PresetCcd0Only"),
+            CorePreset.Ccd1Only => LocalizationService.Get("PresetCcd1Only"),
+            CorePreset.PhysicalOnly => LocalizationService.Get("PresetPhysicalOnly"),
+            CorePreset.AllCores => LocalizationService.Get("PresetAllCores"),
+            CorePreset.Custom => LocalizationService.Get("PresetCustom"),
+            _ => preset.ToString()
+        };
+    }
 
     public static string GetSortLabel(ProcessSortField field) => field switch
     {
@@ -78,7 +91,7 @@ public static class PresetDisplayHelper
         ulong mask = topology.ResolveMask(preset, customMask);
         int count = CpuTopology.PopCount(mask);
         string ranges = CpuTopology.FormatMaskAsCoreRanges(mask);
-        string presetLabel = GetPresetLabel(preset);
+        string presetLabel = GetPresetLabel(preset, topology);
         string countText = LocalizationService.Format("CoreCountFormat", count);
         return $"{presetLabel} · {countText} ({ranges})";
     }

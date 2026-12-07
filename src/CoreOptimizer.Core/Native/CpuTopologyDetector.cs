@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics.X86;
 using CoreOptimizer.Core.Models;
 using Microsoft.Win32;
 
@@ -25,6 +26,16 @@ public static class CpuTopologyDetector
         public ulong AllocationTag;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GROUP_AFFINITY
+    {
+        public UIntPtr Mask;
+        public ushort Group;
+        public ushort Reserved0;
+        public ushort Reserved1;
+        public ushort Reserved2;
+    }
+
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetSystemCpuSetInformation(
         IntPtr information,
@@ -32,6 +43,15 @@ public static class CpuTopologyDetector
         out uint returnedLength,
         IntPtr process,
         uint flags);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentThread();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetThreadGroupAffinity(
+        IntPtr hThread,
+        [In] ref GROUP_AFFINITY groupAffinity,
+        out GROUP_AFFINITY previousGroupAffinity);
 
     public static string ReadCpuNameFromRegistry()
     {
@@ -50,6 +70,66 @@ public static class CpuTopologyDetector
         }
 
         return "Unknown CPU";
+    }
+
+    public static CpuVendor ReadVendorFromRegistry()
+    {
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
+            var vendorId = key?.GetValue("VendorIdentifier") as string;
+            if (!string.IsNullOrWhiteSpace(vendorId))
+            {
+                if (vendorId.Contains("GenuineIntel", StringComparison.OrdinalIgnoreCase))
+                {
+                    return CpuVendor.Intel;
+                }
+                if (vendorId.Contains("AuthenticAMD", StringComparison.OrdinalIgnoreCase))
+                {
+                    return CpuVendor.Amd;
+                }
+            }
+        }
+        catch
+        {
+            // Ignore registry access failures and infer from processor name if possible.
+        }
+
+        return CpuVendor.Unknown;
+    }
+
+    public static CpuVendor InferVendor(string cpuName, CpuVendor? vendorOverride = null)
+    {
+        if (vendorOverride.HasValue)
+        {
+            return vendorOverride.Value;
+        }
+
+        if (string.IsNullOrWhiteSpace(cpuName))
+        {
+            return CpuVendor.Unknown;
+        }
+
+        if (cpuName.Contains("AMD", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Ryzen", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Athlon", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Threadripper", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("EPYC", StringComparison.OrdinalIgnoreCase))
+        {
+            return CpuVendor.Amd;
+        }
+
+        if (cpuName.Contains("Intel", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Core(TM)", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Core Ultra", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Xeon", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Pentium", StringComparison.OrdinalIgnoreCase) ||
+            cpuName.Contains("Celeron", StringComparison.OrdinalIgnoreCase))
+        {
+            return CpuVendor.Intel;
+        }
+
+        return CpuVendor.Unknown;
     }
 
     public static IReadOnlyList<RawCpuSetEntry> QueryRawCpuSets()
@@ -105,6 +185,10 @@ public static class CpuTopologyDetector
     public static CpuTopology Detect()
     {
         string cpuName = ReadCpuNameFromRegistry();
+        CpuVendor registryVendor = ReadVendorFromRegistry();
+        CpuVendor? vendorOverride = registryVendor != CpuVendor.Unknown ? registryVendor : null;
+        CpuVendor resolvedVendor = InferVendor(cpuName, vendorOverride);
+
         IReadOnlyList<RawCpuSetEntry> entries = QueryRawCpuSets();
 
         if (entries.Count == 0)
@@ -118,16 +202,151 @@ public static class CpuTopologyDetector
             }
             entries = fallback;
         }
+        else if (resolvedVendor == CpuVendor.Amd &&
+                 X86Base.IsSupported &&
+                 entries.Select(e => e.EfficiencyClass).Distinct().Count() < 2)
+        {
+            entries = TryEnrichAmdHardwareCoreTypes(entries);
+        }
 
-        return Analyze(cpuName, entries);
+        return Analyze(cpuName, entries, vendorOverride);
+    }
+
+    private static IReadOnlyList<RawCpuSetEntry> TryEnrichAmdHardwareCoreTypes(IReadOnlyList<RawCpuSetEntry> entries)
+    {
+        try
+        {
+            IReadOnlyList<RawCpuSetEntry> result = entries;
+            using var done = new ManualResetEventSlim(false);
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var (maxExtEax, _, _, _) = X86Base.CpuId(unchecked((int)0x80000000), 0);
+                    if ((uint)maxExtEax < 0x80000026u)
+                    {
+                        return;
+                    }
+
+                    var coreTypesByPhysicalCore = new Dictionary<(ushort Group, byte CoreIndex), byte>();
+                    IntPtr currentThread = GetCurrentThread();
+
+                    foreach (var entry in entries)
+                    {
+                        var key = (entry.Group, entry.CoreIndex);
+                        if (coreTypesByPhysicalCore.ContainsKey(key))
+                        {
+                            continue;
+                        }
+
+                        if (entry.LogicalProcessorIndex >= 64)
+                        {
+                            return;
+                        }
+
+                        var affinity = new GROUP_AFFINITY
+                        {
+                            Mask = (UIntPtr)(1UL << entry.LogicalProcessorIndex),
+                            Group = entry.Group
+                        };
+
+                        if (!SetThreadGroupAffinity(currentThread, ref affinity, out _))
+                        {
+                            return;
+                        }
+
+                        byte? detectedType = QueryAmdCoreTypeOnCurrentCpu();
+                        if (!detectedType.HasValue)
+                        {
+                            return;
+                        }
+
+                        coreTypesByPhysicalCore[key] = detectedType.Value;
+                    }
+
+                    if (coreTypesByPhysicalCore.Count == 0)
+                    {
+                        return;
+                    }
+
+                    var distinctTypes = coreTypesByPhysicalCore.Values.Distinct().ToHashSet();
+                    if (!distinctTypes.Contains(0) || !distinctTypes.Contains(1))
+                    {
+                        return;
+                    }
+
+                    var enriched = new List<RawCpuSetEntry>(entries.Count);
+                    foreach (var entry in entries)
+                    {
+                        if (!coreTypesByPhysicalCore.TryGetValue((entry.Group, entry.CoreIndex), out byte ct))
+                        {
+                            return;
+                        }
+
+                        enriched.Add(entry with { HardwareCoreType = ct });
+                    }
+
+                    result = enriched;
+                }
+                catch
+                {
+                    // Fall back safely to OS EfficiencyClass / LLC topology if CPUID probing fails.
+                }
+                finally
+                {
+                    done.Set();
+                }
+            })
+            {
+                IsBackground = true,
+                Name = "CpuIdCoreTypeProbe"
+            };
+
+            thread.Start();
+            if (!done.Wait(1000))
+            {
+                return entries;
+            }
+
+            return result;
+        }
+        catch
+        {
+            return entries;
+        }
+    }
+
+    private static byte? QueryAmdCoreTypeOnCurrentCpu()
+    {
+        for (int subleaf = 0; subleaf < 8; subleaf++)
+        {
+            var (_, ebx, ecx, _) = X86Base.CpuId(unchecked((int)0x80000026), subleaf);
+            int levelType = (ecx >> 8) & 0xFF;
+            if (levelType == 0)
+            {
+                break;
+            }
+            if (levelType == 1)
+            {
+                return (byte)(((uint)ebx >> 28) & 0x0F);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
     /// Pure deterministic topology classifier so every CPU generation (13700K, 13900K, Lunar Lake,
-    /// Meteor Lake, AMD Dual-CCD, Homogeneous) can be verified cleanly without hardware mocking hacks.
+    /// Meteor Lake, Panther Lake, AMD Dual-CCD, AMD Zen/Zen c, Homogeneous) can be verified cleanly
+    /// without hardware mocking hacks.
     /// </summary>
-    public static CpuTopology Analyze(string cpuName, IReadOnlyList<RawCpuSetEntry> rawEntries)
+    public static CpuTopology Analyze(
+        string cpuName,
+        IReadOnlyList<RawCpuSetEntry> rawEntries,
+        CpuVendor? vendorOverride = null)
     {
+        CpuVendor vendor = InferVendor(cpuName, vendorOverride);
+
         var ordered = rawEntries
             .OrderBy(e => e.Group)
             .ThenBy(e => e.LogicalProcessorIndex)
@@ -146,8 +365,18 @@ public static class CpuTopologyDetector
             .ThenBy(x => x.LastLevelCacheIndex)
             .ToList();
 
+        bool useAmdHardwareCoreTypes = false;
+        if (vendor == CpuVendor.Amd &&
+            distinctEfficiencyClasses.Count < 2 &&
+            ordered.Count > 0 &&
+            ordered.All(e => e.HardwareCoreType.HasValue))
+        {
+            var distinctHwTypes = ordered.Select(e => e.HardwareCoreType!.Value).Distinct().ToHashSet();
+            useAmdHardwareCoreTypes = distinctHwTypes.Contains(0) && distinctHwTypes.Contains(1);
+        }
+
         CpuArchitectureKind archKind;
-        if (distinctEfficiencyClasses.Count >= 2)
+        if (distinctEfficiencyClasses.Count >= 2 || useAmdHardwareCoreTypes)
         {
             archKind = CpuArchitectureKind.Hybrid;
         }
@@ -170,12 +399,16 @@ public static class CpuTopologyDetector
             }
         }
 
-        // On 3-tier Intel hybrids (Meteor Lake / Panther Lake), Windows 11 often assigns the same
-        // EfficiencyClass to both compute E-cores and SoC-tile LP-E cores; split them via LLC membership
-        // only when lower-tier cores appear both inside and outside P-core LLC domains.
+        // On Intel hybrids (Lunar Lake / Meteor Lake / Panther Lake), compute E-cores share the P-core
+        // LLC domain while SoC-tile LP-E cores sit outside P-core LLCs. Only reclassify separate-LLC
+        // lower-tier cores as LP-E on Intel (when LLCs actually group multiple cores per domain);
+        // AMD hybrid chips (e.g. Strix Point Zen 5 + Zen 5c) place dense Zen c cores in separate
+        // CCX LLCs and must stay Efficiency (Zen c) rather than LP-E.
         HashSet<(ushort Group, byte Llc)>? pCoreLlcs = null;
-        bool splitLowerTierByLlc = false;
-        if (archKind == CpuArchitectureKind.Hybrid && distinctEfficiencyClasses.Count == 2)
+        bool classifySeparateLlcAsLpE = false;
+        if (vendor == CpuVendor.Intel &&
+            archKind == CpuArchitectureKind.Hybrid &&
+            distinctEfficiencyClasses.Count == 2)
         {
             byte pEff = distinctEfficiencyClasses[0];
             byte lowerEff = distinctEfficiencyClasses[1];
@@ -183,23 +416,18 @@ public static class CpuTopologyDetector
                 .Where(e => e.EfficiencyClass == pEff)
                 .Select(e => (e.Group, e.LastLevelCacheIndex))
                 .ToHashSet();
+            int pCorePhysicalCount = ordered
+                .Where(e => e.EfficiencyClass == pEff)
+                .Select(e => (e.Group, e.CoreIndex))
+                .Distinct()
+                .Count();
 
-            bool hasSharedLlcLower = false;
-            bool hasSeparateLlcLower = false;
-            foreach (var e in ordered)
-            {
-                if (e.EfficiencyClass != lowerEff) continue;
-                if (pCoreLlcs.Contains((e.Group, e.LastLevelCacheIndex)))
-                {
-                    hasSharedLlcLower = true;
-                }
-                else
-                {
-                    hasSeparateLlcLower = true;
-                }
-            }
+            bool llcIsSharedDomain = pCorePhysicalCount <= 1 || pCoreLlcs.Count < pCorePhysicalCount;
+            bool hasSeparateLlcLower = ordered.Any(e =>
+                e.EfficiencyClass == lowerEff &&
+                !pCoreLlcs.Contains((e.Group, e.LastLevelCacheIndex)));
 
-            splitLowerTierByLlc = hasSharedLlcLower && hasSeparateLlcLower;
+            classifySeparateLlcAsLpE = llcIsSharedDomain && hasSeparateLlcLower;
         }
 
         CoreKind ClassifyCoreKind(RawCpuSetEntry entry)
@@ -207,6 +435,16 @@ public static class CpuTopologyDetector
             if (archKind != CpuArchitectureKind.Hybrid)
             {
                 return CoreKind.Standard;
+            }
+
+            if (useAmdHardwareCoreTypes)
+            {
+                return entry.HardwareCoreType!.Value switch
+                {
+                    0 => CoreKind.Performance,
+                    1 => CoreKind.Efficiency,
+                    _ => CoreKind.LowPowerEfficiency
+                };
             }
 
             byte effClass = entry.EfficiencyClass;
@@ -217,7 +455,7 @@ public static class CpuTopologyDetector
                     return CoreKind.Performance;
                 }
 
-                if (splitLowerTierByLlc &&
+                if (classifySeparateLlcAsLpE &&
                     pCoreLlcs is not null &&
                     !pCoreLlcs.Contains((entry.Group, entry.LastLevelCacheIndex)))
                 {
@@ -287,7 +525,8 @@ public static class CpuTopologyDetector
                 CoreOrdinal: ordinal,
                 IsSmtSibling: isSmtSibling,
                 IsParked: entry.IsParked,
-                CcdIndex: ccdIndex));
+                CcdIndex: ccdIndex,
+                Vendor: vendor));
         }
 
         ulong allMask = 0, pMask = 0, pPhysMask = 0, eMask = 0, lpEMask = 0, physMask = 0;
@@ -349,6 +588,7 @@ public static class CpuTopologyDetector
         {
             CpuName = cpuName,
             ArchitectureKind = archKind,
+            Vendor = vendor,
             LogicalProcessors = logicalProcessors,
             TotalPhysicalCores = physicalCoreFirstSeen.Count,
             PCorePhysicalCount = pPhys,

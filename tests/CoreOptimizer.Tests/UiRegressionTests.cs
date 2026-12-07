@@ -387,12 +387,52 @@ public sealed class UiRegressionTests
         Assert.Equal(new[] { "TabProgramsRadio", "TabMonitorRadio", "TabSettingsRadio" }, navTabNames);
 
         string devInfoText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "DeveloperInfo.cs"));
-        Assert.Contains("Version = \"v1.0.1\"", devInfoText, StringComparison.Ordinal);
+        Assert.Contains("Version = \"v1.0.2\"", devInfoText, StringComparison.Ordinal);
 
         string appCsproj = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "CoreOptimizer.App.csproj"));
-        Assert.Contains("<Version>1.0.1</Version>", appCsproj, StringComparison.Ordinal);
+        Assert.Contains("<Version>1.0.2</Version>", appCsproj, StringComparison.Ordinal);
 
         string manifest = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "app.manifest"));
-        Assert.Contains("version=\"1.0.1.0\"", manifest, StringComparison.Ordinal);
+        Assert.Contains("version=\"1.0.2.0\"", manifest, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ListBoxAndThemeControlsOverrideAeroDefaultForeground()
+    {
+        string root = FindRepoRoot();
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+
+        XElement cleanListBoxStyle = mainDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "CleanListBoxStyle");
+        Assert.Contains(
+            cleanListBoxStyle.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "Foreground" && (string?)s.Attribute("Value") == "{DynamicResource BrushTextPrimary}");
+
+        XElement itemContainerStyle = cleanListBoxStyle.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute("TargetType") == "ListBoxItem");
+        Assert.Contains(
+            itemContainerStyle.Elements(WpfNs + "Setter"),
+            s => (string?)s.Attribute("Property") == "Foreground" && (string?)s.Attribute("Value") == "{DynamicResource BrushTextPrimary}");
+
+        XElement listItemPresenter = itemContainerStyle.Descendants(WpfNs + "ContentPresenter").First();
+        Assert.Equal("{TemplateBinding Foreground}", (string?)listItemPresenter.Attribute("TextElement.Foreground"));
+
+        foreach (string targetType in new[] { "Expander", "ListBox", "ListBoxItem", "ItemsControl" })
+        {
+            XElement implicitStyle = themeDoc.Descendants(WpfNs + "Style")
+                .Single(s => s.Attribute(XamlNs + "Key") is null && (string?)s.Attribute("TargetType") == targetType);
+            Assert.Contains(
+                implicitStyle.Elements(WpfNs + "Setter"),
+                s => (string?)s.Attribute("Property") == "Foreground" && (string?)s.Attribute("Value") == "{DynamicResource BrushTextPrimary}");
+        }
+
+        foreach (string comboStyleKey in new[] { "AdaptiveComboBoxItemStyle", "AdaptiveComboBoxStyle" })
+        {
+            XElement style = themeDoc.Descendants(WpfNs + "Style")
+                .Single(s => (string?)s.Attribute(XamlNs + "Key") == comboStyleKey);
+            XElement presenter = style.Descendants(WpfNs + "ContentPresenter").First();
+            Assert.Equal("{TemplateBinding Foreground}", (string?)presenter.Attribute("TextElement.Foreground"));
+        }
     }
 }

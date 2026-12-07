@@ -28,6 +28,13 @@ public enum CorePreset
     Custom
 }
 
+public enum CpuVendor
+{
+    Unknown,
+    Intel,
+    Amd
+}
+
 public sealed record RawCpuSetEntry(
     uint CpuSetId,
     ushort Group,
@@ -36,7 +43,8 @@ public sealed record RawCpuSetEntry(
     byte LastLevelCacheIndex,
     byte NumaNodeIndex,
     byte EfficiencyClass,
-    bool IsParked);
+    bool IsParked,
+    byte? HardwareCoreType = null);
 
 public sealed record LogicalProcessorInfo(
     int LogicalProcessorIndex,
@@ -50,27 +58,42 @@ public sealed record LogicalProcessorInfo(
     int CoreOrdinal,
     bool IsSmtSibling,
     bool IsParked,
-    int CcdIndex)
+    int CcdIndex,
+    CpuVendor Vendor = CpuVendor.Unknown)
 {
     public ulong BitMask => Group == 0 && LogicalProcessorIndex is >= 0 and < 64
         ? 1UL << LogicalProcessorIndex
         : 0UL;
 
-    public string ShortTag => CoreKind switch
+    public string ShortTag
     {
-        CoreKind.Performance => IsSmtSibling ? $"P{CoreOrdinal}-HT" : $"P{CoreOrdinal}",
-        CoreKind.Efficiency => IsSmtSibling ? $"E{CoreOrdinal}-HT" : $"E{CoreOrdinal}",
-        CoreKind.LowPowerEfficiency => $"LPE{CoreOrdinal}",
-        _ => CcdIndex >= 0
-            ? (IsSmtSibling ? $"CCD{CcdIndex}·C{CoreOrdinal}-HT" : $"CCD{CcdIndex}·C{CoreOrdinal}")
-            : (IsSmtSibling ? $"C{CoreOrdinal}-HT" : $"C{CoreOrdinal}")
-    };
+        get
+        {
+            string smtSuffix = Vendor == CpuVendor.Amd ? "-SMT" : "-HT";
+            return CoreKind switch
+            {
+                CoreKind.Performance when Vendor == CpuVendor.Amd =>
+                    IsSmtSibling ? $"Zen{CoreOrdinal}-SMT" : $"Zen{CoreOrdinal}",
+                CoreKind.Efficiency when Vendor == CpuVendor.Amd =>
+                    IsSmtSibling ? $"Zenc{CoreOrdinal}-SMT" : $"Zenc{CoreOrdinal}",
+                CoreKind.LowPowerEfficiency when Vendor == CpuVendor.Amd =>
+                    IsSmtSibling ? $"LP{CoreOrdinal}-SMT" : $"LP{CoreOrdinal}",
+                CoreKind.Performance => IsSmtSibling ? $"P{CoreOrdinal}-HT" : $"P{CoreOrdinal}",
+                CoreKind.Efficiency => IsSmtSibling ? $"E{CoreOrdinal}-HT" : $"E{CoreOrdinal}",
+                CoreKind.LowPowerEfficiency => $"LPE{CoreOrdinal}",
+                _ => CcdIndex >= 0
+                    ? (IsSmtSibling ? $"CCD{CcdIndex}·C{CoreOrdinal}{smtSuffix}" : $"CCD{CcdIndex}·C{CoreOrdinal}")
+                    : (IsSmtSibling ? $"C{CoreOrdinal}{smtSuffix}" : $"C{CoreOrdinal}")
+            };
+        }
+    }
 }
 
 public sealed class CpuTopology
 {
     public required string CpuName { get; init; }
     public required CpuArchitectureKind ArchitectureKind { get; init; }
+    public CpuVendor Vendor { get; init; } = CpuVendor.Unknown;
     public required IReadOnlyList<LogicalProcessorInfo> LogicalProcessors { get; init; }
 
     public int TotalLogicalProcessors => LogicalProcessors.Count;
@@ -94,8 +117,43 @@ public sealed class CpuTopology
 
     public bool HasPCoreSmt => PCoreLogicalCount > PCorePhysicalCount;
     public bool HasAnySmt => TotalLogicalProcessors > TotalPhysicalCores;
+    public bool HasECores => ECoreLogicalCount > 0;
     public bool HasLpECores => LpECoreLogicalCount > 0;
+    public bool IsAmdHybrid => ArchitectureKind == CpuArchitectureKind.Hybrid && Vendor == CpuVendor.Amd;
+    public bool IsIntelHybrid => ArchitectureKind == CpuArchitectureKind.Hybrid && Vendor == CpuVendor.Intel;
     public bool HasMultipleGroups { get; init; }
+
+    public string FormatHeaderSummary()
+    {
+        if (ArchitectureKind == CpuArchitectureKind.Hybrid && Vendor == CpuVendor.Intel)
+        {
+            var parts = new List<string>(3);
+            if (PCoreLogicalCount > 0) parts.Add($"{PCorePhysicalCount}P ({PCoreLogicalCount}T)");
+            if (ECoreLogicalCount > 0) parts.Add($"{ECorePhysicalCount}E ({ECoreLogicalCount}T)");
+            if (LpECoreLogicalCount > 0) parts.Add($"{LpECorePhysicalCount} LP-E ({LpECoreLogicalCount}T)");
+            if (parts.Count > 0)
+            {
+                return $"{CpuName}  ·  {string.Join(" + ", parts)}";
+            }
+        }
+        else if (ArchitectureKind == CpuArchitectureKind.Hybrid && Vendor == CpuVendor.Amd)
+        {
+            var parts = new List<string>(3);
+            if (PCoreLogicalCount > 0) parts.Add($"{PCorePhysicalCount} Zen ({PCoreLogicalCount}T)");
+            if (ECoreLogicalCount > 0) parts.Add($"{ECorePhysicalCount} Zen c ({ECoreLogicalCount}T)");
+            if (LpECoreLogicalCount > 0) parts.Add($"{LpECorePhysicalCount} LP ({LpECoreLogicalCount}T)");
+            if (parts.Count > 0)
+            {
+                return $"{CpuName}  ·  {string.Join(" + ", parts)}";
+            }
+        }
+        else if (ArchitectureKind == CpuArchitectureKind.MultiCcd)
+        {
+            return $"{CpuName}  ·  {CcdCount} CCDs ({TotalPhysicalCores}C / {TotalLogicalProcessors}T)";
+        }
+
+        return $"{CpuName}  ·  {TotalPhysicalCores}C / {TotalLogicalProcessors}T";
+    }
 
     public ulong ResolveMask(CorePreset preset, ulong customMask = 0)
     {
@@ -157,7 +215,10 @@ public sealed class CpuTopology
                 {
                     list.Add(CorePreset.PCoresPhysicalOnly);
                 }
-                list.Add(CorePreset.ECoresOnly);
+                if (HasECores)
+                {
+                    list.Add(CorePreset.ECoresOnly);
+                }
                 if (HasLpECores)
                 {
                     list.Add(CorePreset.LpECoresOnly);

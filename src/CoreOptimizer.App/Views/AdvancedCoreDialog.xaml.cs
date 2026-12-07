@@ -101,6 +101,12 @@ public partial class AdvancedCoreDialog : Window
         Ccd1GroupBorder.Visibility = ccd1Tiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         StandardCoreGroupBorder.Visibility = stdTiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
+        if (_topology.IsAmdHybrid)
+        {
+            PCoreGroupHeaderText.Text = LocalizationService.Get("GroupZenCores");
+            ECoreGroupHeaderText.Text = LocalizationService.Get("GroupZenCCores");
+        }
+
         PCoreItemsControl.ItemsSource = pTiles;
         ECoreItemsControl.ItemsSource = eTiles;
         LpECoreItemsControl.ItemsSource = lpETiles;
@@ -120,7 +126,7 @@ public partial class AdvancedCoreDialog : Window
 
             var btn = new WpfButton
             {
-                Content = PresetDisplayHelper.GetPresetLabel(preset),
+                Content = PresetDisplayHelper.GetPresetLabel(preset, _topology),
                 Style = (Style)FindResource("BaseButtonStyle"),
                 Padding = new Thickness(10, 5, 10, 5),
                 Margin = new Thickness(4, 2, 4, 2),
@@ -237,7 +243,7 @@ public partial class AdvancedCoreDialog : Window
         {
             ValidationErrorText.Visibility = Visibility.Collapsed;
             string ranges = CpuTopology.FormatMaskAsCoreRanges(mask);
-            string presetName = PresetDisplayHelper.GetPresetLabel(InferMatchingPreset(mask));
+            string presetName = PresetDisplayHelper.GetPresetLabel(InferMatchingPreset(mask), _topology);
             string countText = LocalizationService.Format("CoreCountFormat", count);
             SelectionSummaryText.Text = $"{label}: {presetName} · {countText} ({ranges})";
         }

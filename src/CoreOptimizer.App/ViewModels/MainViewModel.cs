@@ -445,33 +445,59 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public int SavedCount => SavedRules.Count;
 
     public bool HasHybridTopology => Topology.ArchitectureKind == CpuArchitectureKind.Hybrid;
+    public bool HasECores => HasHybridTopology && Topology.HasECores;
     public bool HasLpECores => Topology.HasLpECores;
     public bool IsMultiCcd => Topology.ArchitectureKind == CpuArchitectureKind.MultiCcd;
 
-    public string CpuHeaderSummary
+    public string CpuHeaderSummary => Topology.FormatHeaderSummary();
+
+    public string PrimaryHybridLabel => LocalizationService.Get(
+        Topology.IsAmdHybrid ? "MonitorZenCoreAvg" : "MonitorPCoreAvg");
+
+    public string SecondaryHybridLabel => LocalizationService.Get(
+        Topology.IsAmdHybrid ? "MonitorZenCCoreAvg" : "MonitorECoreAvg");
+
+    public string OverviewPrimaryLegend => PrimaryHybridLabel;
+
+    public string OverviewSecondaryLegend
     {
         get
         {
-            return Topology.ArchitectureKind switch
+            if (Topology.IsAmdHybrid)
             {
-                CpuArchitectureKind.Hybrid when Topology.HasLpECores =>
-                    $"{Topology.CpuName}  ·  {Topology.PCorePhysicalCount}P ({Topology.PCoreLogicalCount}T) + {Topology.ECorePhysicalCount}E + {Topology.LpECorePhysicalCount} LP-E",
-                CpuArchitectureKind.Hybrid =>
-                    $"{Topology.CpuName}  ·  {Topology.PCorePhysicalCount}P ({Topology.PCoreLogicalCount}T) + {Topology.ECorePhysicalCount}E ({Topology.ECoreLogicalCount}T)",
-                CpuArchitectureKind.MultiCcd =>
-                    $"{Topology.CpuName}  ·  {Topology.CcdCount} CCDs ({Topology.TotalPhysicalCores}C / {Topology.TotalLogicalProcessors}T)",
-                _ =>
-                    $"{Topology.CpuName}  ·  {Topology.TotalPhysicalCores}C / {Topology.TotalLogicalProcessors}T"
-            };
+                return LocalizationService.Get("MonitorZenCCoreAvg");
+            }
+            if (!Topology.HasECores && Topology.HasLpECores)
+            {
+                return LocalizationService.Get("MonitorLpECoreAvg");
+            }
+            return LocalizationService.Get("MonitorECoreAvg");
         }
     }
 
-    public string ArchitectureDisplay => Topology.ArchitectureKind switch
+    public string ArchitectureDisplay
     {
-        CpuArchitectureKind.Hybrid => LocalizationService.Get("ArchHybrid"),
-        CpuArchitectureKind.MultiCcd => LocalizationService.Get("ArchMultiCcd"),
-        _ => LocalizationService.Get("ArchHomogeneous")
-    };
+        get
+        {
+            if (Topology.ArchitectureKind == CpuArchitectureKind.Hybrid)
+            {
+                if (Topology.IsAmdHybrid) return LocalizationService.Get("ArchHybridAmd");
+                if (Topology.IsIntelHybrid)
+                {
+                    if (Topology.HasLpECores && Topology.HasECores) return LocalizationService.Get("ArchHybrid3Tier");
+                    if (Topology.HasLpECores) return LocalizationService.Get("ArchHybridPLpE");
+                    return LocalizationService.Get("ArchHybrid");
+                }
+                return LocalizationService.Get("ArchHybridGeneric");
+            }
+
+            return Topology.ArchitectureKind switch
+            {
+                CpuArchitectureKind.MultiCcd => LocalizationService.Get("ArchMultiCcd"),
+                _ => LocalizationService.Get("ArchHomogeneous")
+            };
+        }
+    }
 
     public string TotalCpuDisplay
     {
@@ -531,9 +557,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ? ThemeBrushHelper.Resolve("BrushCoreP", MediaColor.FromRgb(75, 116, 160))
         : ThemeBrushHelper.Resolve("BrushAccent", MediaColor.FromRgb(0, 103, 192));
 
-    public MediaBrush OverviewSecondaryBrush => IsMultiCcd
-        ? ThemeBrushHelper.Resolve("BrushCoreCcd", MediaColor.FromRgb(109, 91, 208))
-        : ThemeBrushHelper.Resolve("BrushCoreE", MediaColor.FromRgb(72, 132, 123));
+    public MediaBrush OverviewSecondaryBrush
+    {
+        get
+        {
+            if (IsMultiCcd) return ThemeBrushHelper.Resolve("BrushCoreCcd", MediaColor.FromRgb(109, 91, 208));
+            if (HasHybridTopology && !Topology.HasECores && Topology.HasLpECores)
+            {
+                return ThemeBrushHelper.Resolve("BrushCoreLpE", MediaColor.FromRgb(180, 123, 43));
+            }
+            return ThemeBrushHelper.Resolve("BrushCoreE", MediaColor.FromRgb(72, 132, 123));
+        }
+    }
 
     public event Action<int>? ActiveRuleCountChanged;
 
@@ -1013,6 +1048,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             rule.RefreshLocalization();
         }
         OnPropertyChanged(nameof(ArchitectureDisplay));
+        OnPropertyChanged(nameof(PrimaryHybridLabel));
+        OnPropertyChanged(nameof(SecondaryHybridLabel));
+        OnPropertyChanged(nameof(OverviewPrimaryLegend));
+        OnPropertyChanged(nameof(OverviewSecondaryLegend));
         OnPropertyChanged(nameof(MonitorHistoryBadgeText));
         OnPropertyChanged(nameof(AdminButtonText));
         OnPropertyChanged(nameof(AdminButtonTooltip));
@@ -1039,7 +1078,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         foreach (var option in PresetOptions)
         {
-            option.Label = PresetDisplayHelper.GetPresetLabel(option.Preset);
+            option.Label = PresetDisplayHelper.GetPresetLabel(option.Preset, Topology);
         }
     }
 

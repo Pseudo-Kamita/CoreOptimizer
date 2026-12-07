@@ -81,6 +81,9 @@
     <sys:String x:Key="PresetPhysicalOnly">Physical Cores Only</sys:String>
     <sys:String x:Key="PresetAllCores">All Cores</sys:String>
     <sys:String x:Key="PresetCustom">Custom</sys:String>
+    <sys:String x:Key="PresetZenCoresOnly">Zen Cores Only</sys:String>
+    <sys:String x:Key="PresetZenPhysicalOnly">Zen Physical (No-SMT)</sys:String>
+    <sys:String x:Key="PresetZenCCoresOnly">Zen c Cores Only</sys:String>
     <sys:String x:Key="CoreCountFormat">{0} cores</sys:String>
 
     <sys:String x:Key="AdvDialogTitle">Advanced Core &amp; Scheduling Settings</sys:String>
@@ -109,6 +112,8 @@
     <sys:String x:Key="GroupPCores">P-Cores (Performance)</sys:String>
     <sys:String x:Key="GroupECores">E-Cores (Efficiency)</sys:String>
     <sys:String x:Key="GroupLpECores">LP E-Cores (Low Power)</sys:String>
+    <sys:String x:Key="GroupZenCores">Zen Cores (Classic)</sys:String>
+    <sys:String x:Key="GroupZenCCores">Zen c Cores (Dense)</sys:String>
     <sys:String x:Key="GroupCcd0">CCD 0</sys:String>
     <sys:String x:Key="GroupCcd1">CCD 1</sys:String>
     <sys:String x:Key="GroupStandardCores">CPU Cores</sys:String>
@@ -117,6 +122,8 @@
     <sys:String x:Key="MonitorPCoreAvg">P-Cores Avg</sys:String>
     <sys:String x:Key="MonitorECoreAvg">E-Cores Avg</sys:String>
     <sys:String x:Key="MonitorLpECoreAvg">LP E-Cores Avg</sys:String>
+    <sys:String x:Key="MonitorZenCoreAvg">Zen Cores Avg</sys:String>
+    <sys:String x:Key="MonitorZenCCoreAvg">Zen c Cores Avg</sys:String>
     <sys:String x:Key="MonitorCcd0Avg">CCD 0 Avg</sys:String>
     <sys:String x:Key="MonitorCcd1Avg">CCD 1 Avg</sys:String>
     <sys:String x:Key="MonitorActiveParked">Active / Parked</sys:String>
@@ -127,6 +134,10 @@
     <sys:String x:Key="MonitorParkedTag">Parked</sys:String>
 
     <sys:String x:Key="ArchHybrid">Hybrid (P+E)</sys:String>
+    <sys:String x:Key="ArchHybridPLpE">Hybrid (P+LP-E)</sys:String>
+    <sys:String x:Key="ArchHybrid3Tier">Hybrid (P+E+LP-E)</sys:String>
+    <sys:String x:Key="ArchHybridAmd">Hybrid (Zen+Zen c)</sys:String>
+    <sys:String x:Key="ArchHybridGeneric">Hybrid</sys:String>
     <sys:String x:Key="ArchMultiCcd">Multi-CCD</sys:String>
     <sys:String x:Key="ArchHomogeneous">Standard CPU</sys:String>
 
@@ -164,8 +175,8 @@
     <sys:String x:Key="ToastActionFailed">Action failed: {0}</sys:String>
     <sys:String x:Key="ToastAutostartUpdated">Autostart setting updated.</sys:String>
     <sys:String x:Key="SettingsAboutSection">About Core Optimizer</sys:String>
-    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.1 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
-    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.1 by Wook (MIT Open Source)</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.2 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.2 by Wook (MIT Open Source)</sys:String>
     <sys:String x:Key="SettingsAboutBullet1">Single portable executable with zero ads, paywall popups, or telemetry.</sys:String>
     <sys:String x:Key="SettingsAboutBullet2">Enforces cores strictly on programs you explicitly save.</sys:String>
     <sys:String x:Key="SettingsAboutBullet3">Never overrides or alters your Windows power plan.</sys:String>
