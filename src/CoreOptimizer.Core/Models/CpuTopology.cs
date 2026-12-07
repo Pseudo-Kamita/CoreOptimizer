@@ -130,7 +130,7 @@ public sealed class CpuTopology
             var parts = new List<string>(3);
             if (PCoreLogicalCount > 0) parts.Add($"{PCorePhysicalCount}P ({PCoreLogicalCount}T)");
             if (ECoreLogicalCount > 0) parts.Add($"{ECorePhysicalCount}E ({ECoreLogicalCount}T)");
-            if (LpECoreLogicalCount > 0) parts.Add($"{LpECorePhysicalCount} LP-E ({LpECoreLogicalCount}T)");
+            if (LpECoreLogicalCount > 0) parts.Add($"{LpECorePhysicalCount}LP-E ({LpECoreLogicalCount}T)");
             if (parts.Count > 0)
             {
                 return $"{CpuName}  ·  {string.Join(" + ", parts)}";
@@ -139,9 +139,9 @@ public sealed class CpuTopology
         else if (ArchitectureKind == CpuArchitectureKind.Hybrid && Vendor == CpuVendor.Amd)
         {
             var parts = new List<string>(3);
-            if (PCoreLogicalCount > 0) parts.Add($"{PCorePhysicalCount} Zen ({PCoreLogicalCount}T)");
-            if (ECoreLogicalCount > 0) parts.Add($"{ECorePhysicalCount} Zen c ({ECoreLogicalCount}T)");
-            if (LpECoreLogicalCount > 0) parts.Add($"{LpECorePhysicalCount} LP ({LpECoreLogicalCount}T)");
+            if (PCoreLogicalCount > 0) parts.Add($"{PCorePhysicalCount}Zen ({PCoreLogicalCount}T)");
+            if (ECoreLogicalCount > 0) parts.Add($"{ECorePhysicalCount}Zenc ({ECoreLogicalCount}T)");
+            if (LpECoreLogicalCount > 0) parts.Add($"{LpECorePhysicalCount}LP ({LpECoreLogicalCount}T)");
             if (parts.Count > 0)
             {
                 return $"{CpuName}  ·  {string.Join(" + ", parts)}";
@@ -149,7 +149,7 @@ public sealed class CpuTopology
         }
         else if (ArchitectureKind == CpuArchitectureKind.MultiCcd)
         {
-            return $"{CpuName}  ·  {CcdCount} CCDs ({TotalPhysicalCores}C / {TotalLogicalProcessors}T)";
+            return $"{CpuName}  ·  {CcdCount}CCDs ({TotalPhysicalCores}C / {TotalLogicalProcessors}T)";
         }
 
         return $"{CpuName}  ·  {TotalPhysicalCores}C / {TotalLogicalProcessors}T";

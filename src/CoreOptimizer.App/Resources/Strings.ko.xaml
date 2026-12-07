@@ -111,7 +111,7 @@
 
     <sys:String x:Key="GroupPCores">P-코어 (고성능)</sys:String>
     <sys:String x:Key="GroupECores">E-코어 (고효율)</sys:String>
-    <sys:String x:Key="GroupLpECores">LP E-코어 (초저전력)</sys:String>
+    <sys:String x:Key="GroupLpECores">LP-E 코어 (초저전력)</sys:String>
     <sys:String x:Key="GroupZenCores">Zen 코어 (고성능)</sys:String>
     <sys:String x:Key="GroupZenCCores">Zen c 코어 (고효율)</sys:String>
     <sys:String x:Key="GroupCcd0">CCD 0</sys:String>
@@ -121,7 +121,7 @@
     <sys:String x:Key="MonitorTotalCpu">전체 CPU 사용률</sys:String>
     <sys:String x:Key="MonitorPCoreAvg">P-코어 평균</sys:String>
     <sys:String x:Key="MonitorECoreAvg">E-코어 평균</sys:String>
-    <sys:String x:Key="MonitorLpECoreAvg">LP E-코어 평균</sys:String>
+    <sys:String x:Key="MonitorLpECoreAvg">LP-E 코어 평균</sys:String>
     <sys:String x:Key="MonitorZenCoreAvg">Zen 코어 평균</sys:String>
     <sys:String x:Key="MonitorZenCCoreAvg">Zen c 코어 평균</sys:String>
     <sys:String x:Key="MonitorCcd0Avg">CCD 0 평균</sys:String>

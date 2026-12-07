@@ -110,7 +110,7 @@ flowchart LR
 2. **Win32 커널 토폴로지 수집 (`GetSystemCpuSetInformation`)**: 모든 논리 프로세서의 `Id`(CpuSetId), `Group`, `LogicalProcessorIndex`, 물리 `CoreIndex`(SMT/HT 형제 스레드 판별용), `LastLevelCacheIndex`(L3 캐시 공유 도메인), `EfficiencyClass`(성능/효율 등급), `AllFlags`(`IsParked` 절전 코어 여부)를 조회합니다.
 3. **Intel 하이브리드 분류**:
    - `EfficiencyClass`가 2단계이고 모든 E-코어가 P-코어와 동일한 LLC 도메인에 있으면 **2계층 (`P + E`)** (예: i7-13700K `8P (16T) + 8E (8T)`, Core Ultra 285K 등).
-   - `EfficiencyClass`가 2단계이더라도 P-코어와 LLC를 공유하는 코어 없이 **별도 LLC 도메인**에만 하위 코어가 존재하고(`Lunar Lake 258V`, 8코어 Panther Lake 등), P-코어들이 실제로 하나의 LLC를 공유하는 구조라면 **저전력 섬 (`P + LP-E`)** 으로 분류해 `4P (4T) + 4 LP-E (4T)`처럼 표시하고 빈 E-코어 항목을 숨깁니다. *(가상 머신이나 펌웨어 이상으로 코어마다 LLC 번호가 따로 매겨진 경우에는 `llcIsSharedDomain` 검증으로 오분류를 방지합니다.)*
+   - `EfficiencyClass`가 2단계이더라도 P-코어와 LLC를 공유하는 코어 없이 **별도 LLC 도메인**에만 하위 코어가 존재하고(`Lunar Lake 258V`, 8코어 Panther Lake 등), P-코어들이 실제로 하나의 LLC를 공유하는 구조라면 **저전력 섬 (`P + LP-E`)** 으로 분류해 `4P (4T) + 4LP-E (4T)`처럼 표시하고 빈 E-코어 항목을 숨깁니다. *(가상 머신이나 펌웨어 이상으로 코어마다 LLC 번호가 따로 매겨진 경우에는 `llcIsSharedDomain` 검증으로 오분류를 방지합니다.)*
    - `EfficiencyClass`가 3단계 이상이거나, 동일 `EfficiencyClass` 안에 P-코어 공유 LLC와 분리된 LLC가 함께 존재하면(`Meteor Lake` / `Panther Lake`) **3계층 (`P + E + LP-E`)** 로 분리합니다.
 4. **AMD 듀얼 CCD 및 모바일 하이브리드 (`Zen + Zen c`) 분류**:
    - **모바일 하이브리드 (`Zen + Zen c`)**: Windows `EfficiencyClass`가 2단계 이상 보고되면 고성능 티어를 `Zen`, 고밀도 효율 티어를 `Zen c`로 분류합니다. *(AMD는 별도 CCX에 L3 캐시가 분리되어 있어도 저전력 아일랜드(`LP-E`)로 재분류하지 않습니다.)* 만약 Windows가 `EfficiencyClass`를 단일 값으로만 보고하는 환경이라면, 전용 백그라운드 스레드(`1000ms` 타임아웃)에서 물리 코어당 `SetThreadGroupAffinity`를 잠시 이동해 **AMD `CPUID Fn8000_0026`** (Core 레벨 `levelType == 1`의 `EBX[31:28]` `CoreType`: `0` = Classic Zen, `1` = Dense Zen c)을 직접 읽어 보조 판별합니다.
@@ -159,8 +159,8 @@ dotnet test CoreOptimizer.sln -c Release
 
 ### v1.0.2
 - **다크 모드 가독성 오류 수정**: 다크 모드에서 **프로그램 관리** 탭의 프로그램 이름과 수치(CPU · GPU · 메모리)가 검은색 글씨로 남아 있던 문제를 수정했습니다.
-- **상단 CPU 스레드 수 표기 통일**: Hyper-Threading/SMT 지원 여부에 따라 일부만 표시하던 방식을 정리해 모든 계층에 `(nT)`를 통일 표기하도록 개선했습니다. (예: `8P (16T) + 8E (8T)`, `6P (12T) + 8E (8T) + 2 LP-E (2T)`, `4P (4T) + 4 LP-E (4T)`)
-- **Intel `P + LP-E` 구조 감지 개선 (Lunar Lake 258V 등)**: 일반 E-코어 없이 별도 LLC(저전력 아일랜드)에 LP-E 코어만 탑재된 CPU를 `4P (4T) + 4 LP-E (4T)`로 정확히 구분하며, 불필요한 빈 `E-코어 평균` 카드와 중복 `E-코어만` 프리셋을 숨겼습니다. *(기존 저장된 규칙 호환성 유지 및 이상 LLC 오탐 방지 로직 적용)*
+- **상단 CPU 스레드 수 표기 통일**: Hyper-Threading/SMT 지원 여부에 따라 일부만 표시하던 방식을 정리해 모든 계층에 `(nT)`를 통일 표기하도록 개선했습니다. (예: `8P (16T) + 8E (8T)`, `6P (12T) + 8E (8T) + 2LP-E (2T)`, `4P (4T) + 4LP-E (4T)`)
+- **Intel `P + LP-E` 구조 감지 개선 (Lunar Lake 258V 등)**: 일반 E-코어 없이 별도 LLC(저전력 아일랜드)에 LP-E 코어만 탑재된 CPU를 `4P (4T) + 4LP-E (4T)`로 정확히 구분하며, 불필요한 빈 `E-코어 평균` 카드와 중복 `E-코어만` 프리셋을 숨겼습니다. *(기존 저장된 규칙 호환성 유지 및 이상 LLC 오탐 방지 로직 적용)*
 - **AMD 모바일 하이브리드 (`Zen` + `Zen c`) 지원 추가**: Windows `EfficiencyClass` 및 `CPUID 0x80000026` 폴백으로 일반 `Zen` 코어와 전력 효율용 `Zen c` 코어를 구분하고 전용 프리셋·모니터·`-SMT` 태그를 적용했습니다. *(사양 기반 구현 및 단위 테스트 완료, 실기 피드백 환영)*
 - **신규 / 미식별 CPU 작업 관리자 스타일 폴백**: 제조사나 세부 코어 계층을 시스템에서 구분할 수 없는 CPU는 작업 관리자처럼 전체 코어 및 스레드 수(`C / T`)를 표시합니다.
 - **README 작동 원리 및 내부 구조 토글 추가**: 초보자와 상세 동작이 궁금한 사용자 모두 필요에 맞게 펼쳐 볼 수 있도록 접이식 설명을 추가했습니다.

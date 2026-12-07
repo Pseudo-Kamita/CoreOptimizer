@@ -15,9 +15,9 @@
   - 다크 모드 적용 시 **프로그램 관리** 탭의 프로그램 이름과 CPU·GPU·메모리 수치가 검은색으로 남아 보이지 않던 문제를 수정했습니다.
 - **상단 CPU 요약의 스레드 수 `(nT)` 표기 통일**
   - Hyper-Threading / SMT 지원 여부에 관계없이 모든 감지 계층에 스레드 수를 일관되게 표시합니다.
-  - 예: `i7-13700K` → `8P (16T) + 8E (8T)` / `Meteor Lake` → `6P (12T) + 8E (8T) + 2 LP-E (2T)` / `Core Ultra 7 258V` → `4P (4T) + 4 LP-E (4T)`
+  - 예: `i7-13700K` → `8P (16T) + 8E (8T)` / `Meteor Lake` → `6P (12T) + 8E (8T) + 2LP-E (2T)` / `Core Ultra 7 258V` → `4P (4T) + 4LP-E (4T)`
 - **Intel `P + LP-E` 구조 감지 및 UI 정리 (Lunar Lake 258V 등)**
-  - 일반 E-코어 없이 별도 LLC(저전력 아일랜드)에 `LP-E` 코어만 탑재된 CPU를 `4P (4T) + 4 LP-E (4T)`로 정확히 구분합니다.
+  - 일반 E-코어 없이 별도 LLC(저전력 아일랜드)에 `LP-E` 코어만 탑재된 CPU를 `4P (4T) + 4LP-E (4T)`로 정확히 구분합니다.
   - 이 환경에서는 빈 `E-코어 평균` 모니터 카드와 중복되는 `E-코어만` 프리셋을 숨겨 화면을 깔끔하게 정리했습니다. *(기존에 저장한 `config.json` 규칙은 그대로 호환되며, VM/펌웨어의 비정상 LLC 보고로 인한 오분류 방지 검증도 포함했습니다.)*
 - **AMD 모바일 하이브리드 (`Zen + Zen c`) 지원 추가**
   - 일부 AMD 모바일 프로세서(Ryzen 7040/8040 일부 모델, Ryzen AI 300 시리즈 등)의 `Zen` 코어와 전력 효율형 `Zen c` 코어를 Windows `EfficiencyClass` 및 `CPUID 0x80000026` 폴백으로 구분하고 전용 프리셋(`Zen 코어만`, `Zen c 코어만` 등)·모니터 라벨·`-SMT` 코어 태그를 지원합니다.
@@ -36,7 +36,7 @@ After testing v1.0.1 in Dark Mode and on a Galaxy Book5 Pro (Intel Core Ultra 7 
 - **Fixed Dark Mode Black Text in Programs Tab**
   - Resolved an issue where application names and CPU/GPU/Memory metrics remained black in Dark Mode (`CleanListBoxStyle` and base control theme foreground propagation).
 - **Consistent Per-Tier Thread Counts `(nT)`**
-  - Header summaries now consistently display thread counts on every detected tier (e.g., `8P (16T) + 8E (8T)`, `6P (12T) + 8E (8T) + 2 LP-E (2T)`, `4P (4T) + 4 LP-E (4T)`).
+  - Header summaries now consistently display thread counts on every detected tier (e.g., `8P (16T) + 8E (8T)`, `6P (12T) + 8E (8T) + 2LP-E (2T)`, `4P (4T) + 4LP-E (4T)`).
 - **Improved Intel `P + LP-E` Detection & Clean UI (Lunar Lake 258V, etc.)**
   - Accurately classifies chips whose lower-tier cores sit exclusively on a separate low-power LLC without compute E-cores as `P + LP-E`, hiding the empty `E-Cores Avg` KPI card and duplicate `E-Cores Only` preset while preserving backward compatibility for existing `config.json` files and guarding against per-core LLC reporting anomalies.
 - **Added AMD Mobile Hybrid (`Zen + Zen c`) Support**
