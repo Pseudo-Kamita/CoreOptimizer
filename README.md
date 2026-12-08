@@ -13,7 +13,7 @@
 ## How to Use
 
 1. Download `CoreOptimizer.exe` from [Releases](../../releases) (or build from source below).  
-   *(Because this is an unsigned independent open-source executable, Edge/SmartScreen may display a warning; click **More actions (`···`) → Keep**, and **More info → Run anyway** when launching.)*
+   *(Because this is an unsigned independent open-source executable, SmartScreen may display a warning; click **More actions (`···`) → Keep**, and **More info → Run anyway** when launching.)*
 2. Double-click `CoreOptimizer.exe`.
 3. In **Running Programs (Unconfigured)**, select a core preset (or open **Advanced** for individual cores and priority/EcoQoS options) and click **Save**.
 4. Saved entries move to **Saved Programs** and remain applied whenever those programs launch — including after system restarts.
