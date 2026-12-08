@@ -989,10 +989,50 @@
                     </Border>
 
                     <!-- About -->
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,8">
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource SettingsAboutSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,8" />
                             <ContentControl Template="{StaticResource AboutBulletListTemplate}" Focusable="False" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Manual Update Check (Strictly Opt-In) -->
+                    <Border x:Name="SettingsUpdateCard" Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsUpdateSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SettingsUpdateDesc}"
+                                       FontSize="{DynamicResource FontSizeSm}"
+                                       Foreground="{DynamicResource BrushTextSecondary}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,12" />
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="CheckUpdatesButton"
+                                        Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnCheckUpdates}"
+                                        IsEnabled="{Binding CanCheckForUpdates}"
+                                        Click="OnCheckUpdatesClicked"
+                                        Margin="0,0,12,6" />
+                                <TextBlock x:Name="UpdateStatusTextBlock"
+                                           Text="{Binding UpdateStatusText}"
+                                           Foreground="{Binding UpdateStatusForeground}"
+                                           FontWeight="{Binding UpdateStatusFontWeight}"
+                                           FontSize="{DynamicResource FontSizeBase}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,6" />
+                                <Button x:Name="DownloadLatestButton"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="{DynamicResource BtnDownloadLatest}"
+                                        Visibility="{Binding HasDirectDownloadUrl, Converter={StaticResource BoolToVis}}"
+                                        Click="OnDownloadLatestClicked"
+                                        Margin="0,0,8,6" />
+                                <Button x:Name="OpenLatestReleaseButton"
+                                        Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnViewRelease}"
+                                        Visibility="{Binding HasReleasePageUrl, Converter={StaticResource BoolToVis}}"
+                                        Click="OnOpenLatestReleaseClicked"
+                                        Margin="0,0,0,6" />
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

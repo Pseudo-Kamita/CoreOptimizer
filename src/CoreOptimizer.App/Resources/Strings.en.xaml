@@ -175,8 +175,18 @@
     <sys:String x:Key="ToastActionFailed">Action failed: {0}</sys:String>
     <sys:String x:Key="ToastAutostartUpdated">Autostart setting updated.</sys:String>
     <sys:String x:Key="SettingsAboutSection">About Core Optimizer</sys:String>
-    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.2 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
-    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.2 by Wook (MIT Open Source)</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.3 by Wook (MIT Open Source)&#x0a;- Single portable executable with zero ads, paywall popups, or telemetry.&#x0a;- Enforces cores strictly on programs you explicitly save.&#x0a;- Never overrides or alters your Windows power plan.&#x0a;- Kernel-level anti-cheat games (e.g., Vanguard, EAC) block direct user-mode affinity changes.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.3 by Wook (MIT Open Source)</sys:String>
+    <sys:String x:Key="SettingsUpdateSection">Check for Updates</sys:String>
+    <sys:String x:Key="SettingsUpdateDesc">No automatic background requests or telemetry. Queries the public GitHub Releases API once only when you click the button below.</sys:String>
+    <sys:String x:Key="BtnCheckUpdates">Check for Updates</sys:String>
+    <sys:String x:Key="BtnDownloadLatest">Download Latest</sys:String>
+    <sys:String x:Key="BtnViewRelease">View Release</sys:String>
+    <sys:String x:Key="UpdateStatusIdle">Click the button to check GitHub for the latest version.</sys:String>
+    <sys:String x:Key="UpdateStatusChecking">Checking GitHub for the latest release...</sys:String>
+    <sys:String x:Key="UpdateStatusUpToDate">You're up to date ({0})</sys:String>
+    <sys:String x:Key="UpdateStatusAvailable">New version available: {0}</sys:String>
+    <sys:String x:Key="UpdateStatusError">Failed to check for updates. Verify your connection and try again.</sys:String>
     <sys:String x:Key="SettingsAboutBullet1">Single portable executable with zero ads, paywall popups, or telemetry.</sys:String>
     <sys:String x:Key="SettingsAboutBullet2">Enforces cores strictly on programs you explicitly save.</sys:String>
     <sys:String x:Key="SettingsAboutBullet3">Never overrides or alters your Windows power plan.</sys:String>

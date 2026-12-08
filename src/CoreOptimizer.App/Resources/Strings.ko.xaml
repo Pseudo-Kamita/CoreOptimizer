@@ -175,8 +175,18 @@
     <sys:String x:Key="ToastActionFailed">작업을 완료하지 못했습니다: {0}</sys:String>
     <sys:String x:Key="ToastAutostartUpdated">자동 시작 설정이 업데이트되었습니다.</sys:String>
     <sys:String x:Key="SettingsAboutSection">정보 및 기술 안내</sys:String>
-    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.2 by Wook (MIT 오픈소스)&#x0a;- 유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.&#x0a;- 사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.&#x0a;- Windows 전원 모드를 임의로 변경하지 않습니다.&#x0a;- 커널 레벨 안티치트(Vanguard, EAC 등)가 적용된 게임은 보안 정책상 코어 변경이 제한될 수 있습니다.</sys:String>
-    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.2 by Wook (MIT 오픈소스)</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.3 by Wook (MIT 오픈소스)&#x0a;- 유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.&#x0a;- 사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.&#x0a;- Windows 전원 모드를 임의로 변경하지 않습니다.&#x0a;- 커널 레벨 안티치트(Vanguard, EAC 등)가 적용된 게임은 보안 정책상 코어 변경이 제한될 수 있습니다.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.3 by Wook (MIT 오픈소스)</sys:String>
+    <sys:String x:Key="SettingsUpdateSection">업데이트 확인</sys:String>
+    <sys:String x:Key="SettingsUpdateDesc">자동 백그라운드 통신이나 텔레메트리는 사용하지 않습니다. 아래 버튼을 눌렀을 때만 GitHub 공개 API를 1회 조회합니다.</sys:String>
+    <sys:String x:Key="BtnCheckUpdates">새 버전 확인</sys:String>
+    <sys:String x:Key="BtnDownloadLatest">최신 파일 다운로드</sys:String>
+    <sys:String x:Key="BtnViewRelease">릴리스 보기</sys:String>
+    <sys:String x:Key="UpdateStatusIdle">버튼을 눌러 GitHub에서 최신 버전을 확인하세요.</sys:String>
+    <sys:String x:Key="UpdateStatusChecking">GitHub에서 최신 버전을 확인하는 중...</sys:String>
+    <sys:String x:Key="UpdateStatusUpToDate">현재 최신 버전입니다 ({0})</sys:String>
+    <sys:String x:Key="UpdateStatusAvailable">새 버전이 있습니다: {0}</sys:String>
+    <sys:String x:Key="UpdateStatusError">버전 확인에 실패했습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.</sys:String>
     <sys:String x:Key="SettingsAboutBullet1">유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.</sys:String>
     <sys:String x:Key="SettingsAboutBullet2">사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.</sys:String>
     <sys:String x:Key="SettingsAboutBullet3">Windows 전원 모드를 임의로 변경하지 않습니다.</sys:String>

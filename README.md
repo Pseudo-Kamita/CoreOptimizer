@@ -10,6 +10,24 @@
 
 ---
 
+## How to Use
+
+1. Download `CoreOptimizer.exe` from [Releases](../../releases) (or build from source below).  
+   *(Because this is an unsigned independent open-source executable, Edge/SmartScreen may display a warning; click **More actions (`···`) → Keep**, and **More info → Run anyway** when launching.)*
+2. Double-click `CoreOptimizer.exe`.
+3. In **Running Programs (Unconfigured)**, select a core preset (or open **Advanced** for individual cores and priority/EcoQoS options) and click **Save**.
+4. Saved entries move to **Saved Programs** and remain applied whenever those programs launch — including after system restarts.
+5. Open **Settings** to customize **Start automatically with Windows**, **Appearance Theme**, **Text Size (UI Scale)**, **Refresh Rate**, and **CPU Graph Time Window (30s / 45s / 60s)**, or click **Check for Updates** at the bottom to manually check GitHub for a newer release *(zero automatic background connections)*.
+
+### Portable Mode
+By default, settings and rules are stored at `%LocalAppData%\CoreOptimizer\config.json`.  
+If you place a `config.json` file in the same folder as `CoreOptimizer.exe`, Core Optimizer runs in portable mode using that file.
+
+### Important Note: Kernel-Level Anti-Cheat Games
+Games protected by kernel-level anti-cheat drivers (e.g., Riot Vanguard, Easy Anti-Cheat, BattlEye) block `OpenProcess` / `SetProcessAffinityMask` calls from user-mode utilities (`ACCESS_DENIED`). For protected apps, Core Optimizer safely displays `Needs Admin` and skips repeated calls.
+
+---
+
 ## Features
 
 - **Strict Opt-In Enforcement**: Core rules are applied strictly to programs you explicitly **Save**. Unconfigured background apps and your Windows power plan are **never** altered.
@@ -30,24 +48,39 @@
   - **Refresh Rate**: Choose **Fast (500ms)**, **Recommended (1000ms)**, or **Power Saving (2000ms)**.
   - **Appearance & Scale**: Follow **System Default**, or switch directly to **Light Mode** / **Dark Mode**; adjust text size live from **80%–120%** using embedded `NanumSquare_ac` fonts.
   - **Language & Admin Controls**: Switch live between **Korean (`한국어`)** and **English**, toggle elevation from the header (**Run as Admin** / **Drop Admin**), and export/import rules via `.json`.
+  - **Manual Update Check**: Queries the public GitHub Releases API once anonymously only when you click **Check for Updates** at the bottom of Settings, and reveals **Download Latest** / **View Release** buttons when a newer version is found.
 - **Single-File Portable Distribution**: Compiles to one self-contained `CoreOptimizer.exe` with no installer required.
+- **Tested Environments**: Core i7 13700K, Core Ultra 258V
 
 ---
 
-## Usage
+## Changelog
 
-1. Download `CoreOptimizer.exe` from [Releases](../../releases) (or build from source below).
-2. Double-click `CoreOptimizer.exe`.
-3. In **Running Programs (Unconfigured)**, select a core preset (or open **Advanced** for individual cores and priority/EcoQoS options) and click **Save**.
-4. Saved entries move to **Saved Programs** and remain applied whenever those programs launch — including after system restarts.
-5. Open **Settings** to customize **Start automatically with Windows**, **Appearance Theme**, **Text Size (UI Scale)**, **Refresh Rate**, and **CPU Graph Time Window (30s / 45s / 60s)**.
+Detailed release notes and version history are maintained on [GitHub Releases](../../releases).
 
-### Portable Mode
-By default, settings and rules are stored at `%LocalAppData%\CoreOptimizer\config.json`.  
-If you place a `config.json` file in the same folder as `CoreOptimizer.exe`, Core Optimizer runs in portable mode using that file.
+---
 
-### Important Note: Kernel-Level Anti-Cheat Games
-Games protected by kernel-level anti-cheat drivers (e.g., Riot Vanguard, Easy Anti-Cheat, BattlEye) block `OpenProcess` / `SetProcessAffinityMask` calls from user-mode utilities (`ACCESS_DENIED`). For protected apps, Core Optimizer safely displays `Needs Admin` and skips repeated calls.
+## Building From Source
+
+### Requirements
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows 10/11 (x64)
+
+### Customizing UI Text & Developer Links
+- UI copy (Korean / English): [`src/CoreOptimizer.App/Resources/Strings.ko.xaml`](src/CoreOptimizer.App/Resources/Strings.ko.xaml) and [`src/CoreOptimizer.App/Resources/Strings.en.xaml`](src/CoreOptimizer.App/Resources/Strings.en.xaml) (keep matching `x:Key` names in both dictionaries).
+- Developer links & metadata: [`src/CoreOptimizer.App/DeveloperInfo.cs`](src/CoreOptimizer.App/DeveloperInfo.cs).
+
+### Run Tests & Build Single-File Executable
+```powershell
+dotnet test CoreOptimizer.sln -c Release
+.\build-release.ps1
+```
+Output is written to `dist\CoreOptimizer.exe` along with `dist\CoreOptimizer.exe.sha256`.
+
+---
+
+## License
+- Licensed under the [MIT License](LICENSE).
+- Embedded font notices are listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
 
 ---
 
@@ -85,6 +118,7 @@ flowchart LR
     CORE --> ENG["RuleEngine (Background polling loop)"]
     CORE --> MON["CpuMonitor & ProcessScanner (CPU · GPU · RAM)"]
     CORE --> CFG["ConfigStore (config.json)"]
+    CORE -.->|On manual click only| UPD["UpdateCheckService (GitHub Releases API)"]
     TOPO --> WIN["Windows OS API (kernel32 · ntdll · pdh · Registry)"]
     ENG --> WIN
     MON --> WIN
@@ -130,50 +164,6 @@ Rather than hardcoding CPU model lookup tables, `CpuTopologyDetector` combines W
 | **GPU & Memory Metrics** | `pdh.dll` `PdhAddEnglishCounterW(\GPU Engine(*)\Utilization Percentage)`, `K32GetProcessMemoryInfo` | Uses locale-independent English PDH counters (graceful `0%` fallback if unavailable); freezes list row positions on hover/dropdown open |
 | **Safety & Protection** | `ProcessProtectionList`, `_pidStates` outcome cache | Never touches critical OS processes (`system`, `csrss.exe`, `lsass.exe`, `dwm.exe`); caches `ERROR_ACCESS_DENIED(5)` PIDs to skip repeated calls on anti-cheat processes |
 | **Persistence & Autostart** | `ConfigStore` (`config.json.tmp` atomic replace + `.bak` backup), `AutostartService` | Optional admin autostart registers a battery-friendly UTF-16 LE Task Scheduler job (`CoreOptimizer_AutoStart`, `DisallowStartIfOnBatteries=false`, `StopIfGoingOnBatteries=false`) |
+| **Manual Update Check** | `UpdateCheckService` (`HttpClient`, 8s timeout) | Strictly opt-in: queries `api.github.com/.../releases/latest` anonymously once only on explicit button click, validating URLs against official GitHub HTTPS release hosts |
 
 </details>
-
----
-
-## Building From Source
-
-### Requirements
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows 10/11 (x64)
-
-### Customizing UI Text & Developer Links
-- UI copy (Korean / English): [`src/CoreOptimizer.App/Resources/Strings.ko.xaml`](src/CoreOptimizer.App/Resources/Strings.ko.xaml) and [`src/CoreOptimizer.App/Resources/Strings.en.xaml`](src/CoreOptimizer.App/Resources/Strings.en.xaml) (keep matching `x:Key` names in both dictionaries).
-- Developer links & metadata: [`src/CoreOptimizer.App/DeveloperInfo.cs`](src/CoreOptimizer.App/DeveloperInfo.cs).
-
-### Run Tests & Build Single-File Executable
-```powershell
-dotnet test CoreOptimizer.sln -c Release
-.\build-release.ps1
-```
-Output is written to `dist\CoreOptimizer.exe` along with `dist\CoreOptimizer.exe.sha256`.
-
----
-
-## Changelog
-
-### v1.0.2
-- **Fixed Dark Mode Black Text in Programs Tab**: Fixed an issue where program names and metric values (CPU · GPU · Memory) remained black in Dark Mode (`CleanListBoxStyle` and base control theme foreground propagation).
-- **Consistent Per-Tier Thread Counts (`nT`)**: Standardized header summaries so every detected tier always displays its logical thread count (e.g., `8P (16T) + 8E (8T)`, `6P (12T) + 8E (8T) + 2LP-E (2T)`, `4P (4T) + 4LP-E (4T)`).
-- **Improved Intel `P + LP-E` Detection (Lunar Lake 258V, etc.)**: Accurately separates low-power island cores (`4P (4T) + 4LP-E (4T)`) when no compute E-cores exist, hides the empty `E-Cores Avg` monitor card and duplicate `E-Cores Only` preset (preserving existing `config.json` compatibility), and guards against abnormal per-core LLC reporting.
-- **Added AMD Mobile Hybrid (`Zen + Zen c`) Support**: Detects classic `Zen` and dense `Zen c` cores via Windows `EfficiencyClass` and `CPUID 0x80000026` fallback, with dedicated presets, monitor labels, and `-SMT` tags *(verified against hardware/OS specs with synthetic unit tests; real-hardware feedback welcome)*.
-- **Task-Manager-Style Fallback for Unknown / Unclassified CPUs**: Displays total physical cores / logical threads (`C / T`) when vendor or tier metadata is unavailable.
-- **Expandable Architecture & How-It-Works Guide**: Added collapsible `<details>` toggles to `README.md` / `README.ko.md` explaining the purpose, architecture diagram, topology pipeline, and Win32 APIs.
-
-### v1.0.1
-- **UI Polish**: Centered the checkbox checkmark geometry so it sits symmetrically inside each checkbox.
-- **Cleaner Navigation Bar**: Removed the standalone `Developer` tab from the navigation strip and made the header `by Wook` badge clickable to open Developer Info directly.
-- **Intel 3-Tier Hybrid (Panther Lake / Meteor Lake) Detection**: Separated Compute E-cores and SoC-tile LP-E cores using Last-Level Cache (LLC) sharing even when Windows 11 reports identical `EfficiencyClass` values, and tracked E-Core and LP-E averages independently in CPU Monitor.
-- **AMD Dual-CCD Support Enhancements**: Added `CCD 0 Avg` / `CCD 1 Avg` KPI cards and dual comparison sparkline graphs in CPU Monitor, separated `CCD 0` / `CCD 1` core groups in Advanced settings, and keyed parked-core lookups safely across processor groups.
-
-### v1.0.0
-- Initial public release: Automatic Intel Hybrid (P+E) and AMD Dual-CCD detection, two-pane per-app core management, live CPU Monitor, Korean/English localization, Light/Dark themes, and single-file portable distribution.
-
----
-
-## License
-- Licensed under the [MIT License](LICENSE).
-- Embedded font notices are listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).

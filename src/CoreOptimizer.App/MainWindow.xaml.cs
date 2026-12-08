@@ -345,6 +345,34 @@ public partial class MainWindow : Window
     private void OnCopyWebsiteClicked(object sender, RoutedEventArgs e) =>
         CopyToClipboardWithToast(DeveloperInfo.WebsiteUrl);
 
+    private async void OnCheckUpdatesClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await ViewModel.CheckForUpdatesAsync();
+        }
+        catch
+        {
+            // ViewModel handles state transitions cleanly on failure.
+        }
+    }
+
+    private void OnDownloadLatestClicked(object sender, RoutedEventArgs e)
+    {
+        if (CoreOptimizer.Core.Services.UpdateCheckService.IsSafeGitHubHttpsUrl(ViewModel.LatestDirectDownloadUrl))
+        {
+            TryOpenExternalUri(ViewModel.LatestDirectDownloadUrl);
+        }
+    }
+
+    private void OnOpenLatestReleaseClicked(object sender, RoutedEventArgs e)
+    {
+        if (CoreOptimizer.Core.Services.UpdateCheckService.IsSafeGitHubHttpsUrl(ViewModel.LatestReleasePageUrl))
+        {
+            TryOpenExternalUri(ViewModel.LatestReleasePageUrl);
+        }
+    }
+
     private void TryOpenExternalUri(string uri)
     {
         if (string.IsNullOrWhiteSpace(uri))

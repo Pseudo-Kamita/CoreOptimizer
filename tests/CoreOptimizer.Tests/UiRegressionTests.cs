@@ -387,13 +387,52 @@ public sealed class UiRegressionTests
         Assert.Equal(new[] { "TabProgramsRadio", "TabMonitorRadio", "TabSettingsRadio" }, navTabNames);
 
         string devInfoText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "DeveloperInfo.cs"));
-        Assert.Contains("Version = \"v1.0.2\"", devInfoText, StringComparison.Ordinal);
+        Assert.Contains("Version = \"v1.0.3\"", devInfoText, StringComparison.Ordinal);
 
         string appCsproj = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "CoreOptimizer.App.csproj"));
-        Assert.Contains("<Version>1.0.2</Version>", appCsproj, StringComparison.Ordinal);
+        Assert.Contains("<Version>1.0.3</Version>", appCsproj, StringComparison.Ordinal);
+
+        string coreCsproj = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.Core", "CoreOptimizer.Core.csproj"));
+        Assert.Contains("<Version>1.0.3</Version>", coreCsproj, StringComparison.Ordinal);
 
         string manifest = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "app.manifest"));
-        Assert.Contains("version=\"1.0.2.0\"", manifest, StringComparison.Ordinal);
+        Assert.Contains("version=\"1.0.3.0\"", manifest, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SettingsIncludesManualUpdateCheckCardAtBottom()
+    {
+        string root = FindRepoRoot();
+        string xamlPath = Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml");
+        var doc = System.Xml.Linq.XDocument.Load(xamlPath);
+        System.Xml.Linq.XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        var settingsScrollViewer = doc.Descendants()
+            .FirstOrDefault(e => e.Name.LocalName == "ScrollViewer"
+                && (e.Attribute("Visibility")?.Value.Contains("ConverterParameter=2", StringComparison.Ordinal) ?? false));
+        Assert.NotNull(settingsScrollViewer);
+
+        var settingsStack = settingsScrollViewer!.Elements().FirstOrDefault(e => e.Name.LocalName == "StackPanel");
+        Assert.NotNull(settingsStack);
+
+        var settingsCards = settingsStack!.Elements().Where(e => e.Name.LocalName == "Border").ToList();
+        Assert.NotEmpty(settingsCards);
+        Assert.Equal("SettingsUpdateCard", settingsCards[^1].Attribute(xNs + "Name")?.Value);
+
+        string xamlText = File.ReadAllText(xamlPath);
+        Assert.Contains("x:Name=\"CheckUpdatesButton\"", xamlText, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"UpdateStatusTextBlock\"", xamlText, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"DownloadLatestButton\"", xamlText, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"OpenLatestReleaseButton\"", xamlText, StringComparison.Ordinal);
+
+        // Enforce strict opt-in guarantee: update check is never invoked automatically in ViewModel.
+        string vmText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "ViewModels", "MainViewModel.cs"));
+        Assert.Single(vmText.Split("CheckForUpdatesAsync", StringSplitOptions.None)
+            .Skip(1)
+            .ToArray());
+        Assert.Single(vmText.Split("CheckLatestReleaseAsync", StringSplitOptions.None)
+            .Skip(1)
+            .ToArray());
     }
 
     [Fact]

@@ -1,56 +1,49 @@
-# Core Optimizer v1.0.2
-
-> [!WARNING]
-> **개발 중인 프로그램 안내 / Development Notice**  
-> 이 프로그램은 현재 개발 단계에 있습니다. 기능과 동작 방식은 예고 없이 변경될 수 있으므로, 사용 전 주의사항을 확인하신 후 사용하시기 바라며 **모든 결과에 대한 책임은 사용자 본인에게** 있습니다.  
-> This utility is under active development. Review all notices before use; **you assume full responsibility for any results from using this software**.
-
----
+# Core Optimizer v1.0.3
 
 ## 변경사항 (한국어)
 
-실제 다크 모드 환경과 갤럭시 북5 Pro (Intel Core Ultra 7 258V) 환경에서 테스트하면서 발견한 UI 가독성 문제와 모바일 하이브리드 CPU 표기·감지 방식을 다듬고, AMD 모바일 하이브리드(`Zen + Zen c`) 지원 및 README 작동 원리 문서를 추가했습니다.
+### 1. 설정 탭 수동 업데이트 확인 (`새 버전 확인`) 추가
+- **원칙 유지 (자동 백그라운드 통신·텔레메트리 없음)**: 앱 실행 중이나 시작 시 백그라운드로 네트워크 요청을 전혀 보내지 않으며, 사용자가 **설정** 탭 맨 아래의 **새 버전 확인** 버튼을 직접 눌렀을 때만 GitHub 공개 릴리스 API(`api.github.com/repos/Pseudo-Kamita/CoreOptimizer/releases/latest`)를 1회 익명 조회(8초 타임아웃)합니다.
+- **직관적인 상태 표시 및 다운로드 연결**:
+  - 최신 버전인 경우 버튼 옆에 흐린 회색으로 `현재 최신 버전입니다 (v1.0.3)`를 표시합니다.
+  - 더 새로운 릴리스가 감지되면 강조 색상으로 버전명을 안내하고, 바로 옆에 **최신 파일 다운로드**(릴리스 `.exe` 직접 연결) 및 **릴리스 보기**(GitHub 릴리스 페이지 열기) 버튼을 함께 표시합니다.
+  - 오프라인 상태이거나 요청에 실패하면 앱 동작에 영향을 주지 않고 안전하게 안내 문구만 표시합니다.
+- **보안 검증**: API 응답에 포함된 다운로드 링크와 릴리스 링크는 공식 GitHub HTTPS 호스트(`github.com` 및 GitHub 공식 릴리스 자산 호스트)인지 검증한 경우에만 열리도록 제한했습니다.
 
-- **다크 모드 목록 글씨 검은색 오류 수정**
-  - 다크 모드 적용 시 **프로그램 관리** 탭의 프로그램 이름과 CPU·GPU·메모리 수치가 검은색으로 남아 보이지 않던 문제를 수정했습니다.
-- **상단 CPU 요약의 스레드 수 `(nT)` 표기 통일**
-  - Hyper-Threading / SMT 지원 여부에 관계없이 모든 감지 계층에 스레드 수를 일관되게 표시합니다.
-  - 예: `i7-13700K` → `8P (16T) + 8E (8T)` / `Meteor Lake` → `6P (12T) + 8E (8T) + 2LP-E (2T)` / `Core Ultra 7 258V` → `4P (4T) + 4LP-E (4T)`
-- **Intel `P + LP-E` 구조 감지 및 UI 정리 (Lunar Lake 258V 등)**
-  - 일반 E-코어 없이 별도 LLC(저전력 아일랜드)에 `LP-E` 코어만 탑재된 CPU를 `4P (4T) + 4LP-E (4T)`로 정확히 구분합니다.
-  - 이 환경에서는 빈 `E-코어 평균` 모니터 카드와 중복되는 `E-코어만` 프리셋을 숨겨 화면을 깔끔하게 정리했습니다. *(기존에 저장한 `config.json` 규칙은 그대로 호환되며, VM/펌웨어의 비정상 LLC 보고로 인한 오분류 방지 검증도 포함했습니다.)*
-- **AMD 모바일 하이브리드 (`Zen + Zen c`) 지원 추가**
-  - 일부 AMD 모바일 프로세서(Ryzen 7040/8040 일부 모델, Ryzen AI 300 시리즈 등)의 `Zen` 코어와 전력 효율형 `Zen c` 코어를 Windows `EfficiencyClass` 및 `CPUID 0x80000026` 폴백으로 구분하고 전용 프리셋(`Zen 코어만`, `Zen c 코어만` 등)·모니터 라벨·`-SMT` 코어 태그를 지원합니다.
-  - *(Windows API / AMD 사양 기반 구현 및 단위 테스트로 검증했으며, 실기 환경에서의 테스트 피드백을 환영합니다.)*
-- **미분류 / 신규 CPU 폴백 개선**
-  - 제조사나 세부 계층을 시스템에서 판별하기 어려운 CPU는 억지 이름 분류 대신 Windows 작업 관리자처럼 전체 물리 코어 / 논리 스레드 수(`C / T`)로 표시합니다.
-- **README 작동 원리 및 내부 구조 가이드 추가**
-  - 이 프로그램이 어떻게 동작하는지 궁금하신 분들을 위해 `README.ko.md` / `README.md`에 접이식 토글(`<details>`) 형식의 아키텍처·원리 설명을 추가했습니다.
+### 2. 문서(`README`) 구조 개편 및 초보자 안내 강화
+- **사용 방법 최상단 이동**: 처음 방문한 사용자가 설치·실행 순서를 바로 볼 수 있도록 **사용 방법**을 문서 맨 위로 올리고, **주요 기능**을 그 아래로 배치했습니다.
+- **테스트 완료한 환경 명시**: **주요 기능** 하단에 `테스트 완료한 환경 : Core i7 13700K, Core Ultra 258V`를 한국어 및 영문 `README`에 모두 반영했습니다.
+- **작동 원리 및 변경 이력 정리**: **작동 원리 및 내부 구조 (펼쳐서 보기)** 토글을 문서 최하단으로 옮기고, `README`의 중복 버전 이력 대신 상세 릴리스 노트를 GitHub Releases에 집중하도록 통합했습니다.
+
+### 3. Edge / Windows SmartScreen 다운로드 안내 (1줄 팁)
+- 미서명 개인 오픈소스 단일 실행 파일(`.exe`) 특성상 초기 다운로드 누적이 적을 때 Edge에서 `"일반적으로 다운로드되지 않습니다"` 또는 Microsoft Defender SmartScreen 경고가 표시될 수 있습니다. 이는 정상적인 미서명 경고이므로 Edge에서 **더보기(···) → 유지**, 실행 시 **추가 정보 → 실행**을 선택해 실행하실 수 있습니다.
 
 ---
 
 ## What's New (English)
 
-After testing v1.0.1 in Dark Mode and on a Galaxy Book5 Pro (Intel Core Ultra 7 258V), I fixed the Dark Mode text bug, unified per-tier thread count formatting, added AMD mobile hybrid (`Zen + Zen c`) support, and expanded the README with collapsible architecture documentation.
+### 1. Opt-In Manual Update Check (`Check for Updates`) in Settings
+- **Strict Privacy (Zero Background Networking / Telemetry)**: Core Optimizer never performs automatic startup or background update checks. Only when you click **Check for Updates** at the bottom of the **Settings** tab does it perform a single anonymous 8-second-timeout request to the public GitHub Releases API (`api.github.com/repos/Pseudo-Kamita/CoreOptimizer/releases/latest`).
+- **Clear Status & Quick Action Buttons**:
+  - When already running the latest release, shows `You're up to date (v1.0.3)` in muted gray beside the button.
+  - When a newer version is found, highlights the new version tag and displays **Download Latest** (direct `.exe` asset link) and **View Release** (GitHub Release page) buttons.
+  - Network failures or timeouts are handled gracefully without affecting core management.
+- **URL Allowlist Validation**: Release and asset URLs returned by the API are strictly validated to be official GitHub HTTPS release hosts before launching the browser.
 
-- **Fixed Dark Mode Black Text in Programs Tab**
-  - Resolved an issue where application names and CPU/GPU/Memory metrics remained black in Dark Mode (`CleanListBoxStyle` and base control theme foreground propagation).
-- **Consistent Per-Tier Thread Counts `(nT)`**
-  - Header summaries now consistently display thread counts on every detected tier (e.g., `8P (16T) + 8E (8T)`, `6P (12T) + 8E (8T) + 2LP-E (2T)`, `4P (4T) + 4LP-E (4T)`).
-- **Improved Intel `P + LP-E` Detection & Clean UI (Lunar Lake 258V, etc.)**
-  - Accurately classifies chips whose lower-tier cores sit exclusively on a separate low-power LLC without compute E-cores as `P + LP-E`, hiding the empty `E-Cores Avg` KPI card and duplicate `E-Cores Only` preset while preserving backward compatibility for existing `config.json` files and guarding against per-core LLC reporting anomalies.
-- **Added AMD Mobile Hybrid (`Zen + Zen c`) Support**
-  - Distinguishes classic `Zen` cores from dense `Zen c` cores using Windows `EfficiencyClass` and AMD `CPUID 0x80000026` fallback, exposing dedicated presets (`Zen Cores Only`, `Zen c Cores Only`), monitor labels, and `-SMT` tags *(implemented and verified against OS/hardware specs via unit tests; real-hardware feedback is very welcome)*.
-- **Task-Manager-Style Fallback for Unknown / New CPUs**
-  - Displays total physical cores / logical threads (`C / T`) cleanly when vendor or tier metadata cannot be reliably classified.
-- **Expandable Architecture & How-It-Works Guide**
-  - Added collapsible `<details>` toggles to `README.md` and `README.ko.md` covering the purpose, system architecture diagram, detection pipeline, and Win32 APIs.
+### 2. Documentation (`README`) Reorganization & Clarity Improvements
+- **How to Use First**: Moved **How to Use** to the top of `README.md` / `README.ko.md` followed by **Features** so new users can get started immediately.
+- **Tested Environments Listed**: Added `Tested Environments: Core i7 13700K, Core Ultra 258V` at the bottom of Features in both English and Korean documentation.
+- **Cleaner Layout**: Moved the expandable **How It Works & Architecture** toggles to the very bottom of both READMEs and consolidated detailed version history cleanly into GitHub Releases.
+
+### 3. Edge / Windows Defender SmartScreen Tip
+- Because `CoreOptimizer.exe` is an unsigned independent open-source portable binary, Edge or Windows SmartScreen may show a warning before enough users download a new release: choose **More actions (`···`) → Keep** in Edge, and **More info → Run anyway** on launch.
 
 ---
 
-## 다운로드 및 무결성 검증 / Download & Verification
+### Verification / 파일 무결성 확인 (SHA-256)
+Compare the hash printed by PowerShell with `CoreOptimizer.exe.sha256`:
+```powershell
+Get-FileHash .\CoreOptimizer.exe -Algorithm SHA256
+```
 
-1. 아래 **Assets**에서 **`CoreOptimizer.exe`**(단일 실행 파일)를 내려받아 바로 실행할 수 있습니다.
-2. 무결성을 확인하려면 **`CoreOptimizer.exe.sha256`**와 PowerShell의 `Get-FileHash CoreOptimizer.exe -Algorithm SHA256` 결과를 비교하세요.
-
-**Full Changelog**: https://github.com/Pseudo-Kamita/CoreOptimizer/compare/v1.0.1...v1.0.2
+**Full Changelog**: https://github.com/Pseudo-Kamita/CoreOptimizer/compare/v1.0.2...v1.0.3

@@ -132,6 +132,81 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string WebsiteUrl => DeveloperInfo.WebsiteUrl;
     public bool HasWebsiteUrl => !string.IsNullOrWhiteSpace(WebsiteUrl);
 
+    private readonly UpdateCheckService _updateCheckService = new();
+    private UpdateCheckStatus _updateCheckStatus = UpdateCheckStatus.Idle;
+    private string? _latestReleaseVersion;
+    private string? _latestReleasePageUrl;
+    private string? _latestDirectDownloadUrl;
+
+    public bool CanCheckForUpdates => _updateCheckStatus != UpdateCheckStatus.Checking;
+    public bool HasUpdateAvailable => _updateCheckStatus == UpdateCheckStatus.UpdateAvailable;
+    public bool HasReleasePageUrl => HasUpdateAvailable && UpdateCheckService.IsSafeGitHubHttpsUrl(_latestReleasePageUrl);
+    public bool HasDirectDownloadUrl => HasUpdateAvailable && UpdateCheckService.IsSafeGitHubHttpsUrl(_latestDirectDownloadUrl);
+    public string LatestReleasePageUrl => _latestReleasePageUrl ?? string.Empty;
+    public string LatestDirectDownloadUrl => _latestDirectDownloadUrl ?? string.Empty;
+
+    public string UpdateStatusText => _updateCheckStatus switch
+    {
+        UpdateCheckStatus.Checking => LocalizationService.Get("UpdateStatusChecking"),
+        UpdateCheckStatus.UpToDate => LocalizationService.Format(
+            "UpdateStatusUpToDate",
+            string.IsNullOrWhiteSpace(_latestReleaseVersion) ? DeveloperInfo.Version : _latestReleaseVersion),
+        UpdateCheckStatus.UpdateAvailable => LocalizationService.Format(
+            "UpdateStatusAvailable",
+            _latestReleaseVersion ?? string.Empty),
+        UpdateCheckStatus.Error => LocalizationService.Get("UpdateStatusError"),
+        _ => LocalizationService.Get("UpdateStatusIdle")
+    };
+
+    public MediaBrush UpdateStatusForeground => _updateCheckStatus switch
+    {
+        UpdateCheckStatus.UpdateAvailable => ThemeBrushHelper.Resolve("BrushAccentText", MediaColor.FromRgb(37, 99, 235)),
+        UpdateCheckStatus.Error => ThemeBrushHelper.Resolve("BrushRedText", MediaColor.FromRgb(220, 38, 38)),
+        _ => ThemeBrushHelper.Resolve("BrushTextMuted", MediaColor.FromRgb(100, 116, 139))
+    };
+
+    public System.Windows.FontWeight UpdateStatusFontWeight => _updateCheckStatus == UpdateCheckStatus.UpdateAvailable
+        ? System.Windows.FontWeights.SemiBold
+        : System.Windows.FontWeights.Normal;
+
+    public async Task CheckForUpdatesAsync()
+    {
+        if (_updateCheckStatus == UpdateCheckStatus.Checking)
+        {
+            return;
+        }
+
+        _updateCheckStatus = UpdateCheckStatus.Checking;
+        _latestReleaseVersion = null;
+        _latestReleasePageUrl = null;
+        _latestDirectDownloadUrl = null;
+        NotifyUpdateCheckChanged();
+
+        var result = await _updateCheckService.CheckLatestReleaseAsync(
+            DeveloperInfo.GitHubOwner,
+            DeveloperInfo.GitHubRepo,
+            DeveloperInfo.Version);
+
+        _updateCheckStatus = result.Status;
+        _latestReleaseVersion = result.LatestVersion;
+        _latestReleasePageUrl = result.ReleasePageUrl;
+        _latestDirectDownloadUrl = result.DirectDownloadUrl;
+        NotifyUpdateCheckChanged();
+    }
+
+    private void NotifyUpdateCheckChanged()
+    {
+        OnPropertyChanged(nameof(CanCheckForUpdates));
+        OnPropertyChanged(nameof(HasUpdateAvailable));
+        OnPropertyChanged(nameof(HasReleasePageUrl));
+        OnPropertyChanged(nameof(HasDirectDownloadUrl));
+        OnPropertyChanged(nameof(LatestReleasePageUrl));
+        OnPropertyChanged(nameof(LatestDirectDownloadUrl));
+        OnPropertyChanged(nameof(UpdateStatusText));
+        OnPropertyChanged(nameof(UpdateStatusForeground));
+        OnPropertyChanged(nameof(UpdateStatusFontWeight));
+    }
+
     public ObservableCollection<PresetOption> PresetOptions { get; }
     public ObservableCollection<SortOption> SortOptions { get; }
     public ObservableCollection<RunningAppItem> RunningApps { get; } = new();
@@ -1055,6 +1130,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(MonitorHistoryBadgeText));
         OnPropertyChanged(nameof(AdminButtonText));
         OnPropertyChanged(nameof(AdminButtonTooltip));
+        OnPropertyChanged(nameof(UpdateStatusText));
     }
 
     private void OnThemeChanged()
@@ -1072,6 +1148,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(AdminButtonForeground));
         OnPropertyChanged(nameof(OverviewPrimaryBrush));
         OnPropertyChanged(nameof(OverviewSecondaryBrush));
+        OnPropertyChanged(nameof(UpdateStatusForeground));
     }
 
     private void UpdatePresetLabels()
