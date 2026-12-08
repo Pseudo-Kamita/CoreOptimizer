@@ -7,7 +7,7 @@
 
 ---
 
-## 개발자 노트 및 변경 사항 (한국어)
+## 변경사항 (한국어)
 
 실제 다크 모드 환경과 갤럭시 북5 Pro (Intel Core Ultra 7 258V) 환경에서 테스트하면서 발견한 UI 가독성 문제와 모바일 하이브리드 CPU 표기·감지 방식을 다듬고, AMD 모바일 하이브리드(`Zen + Zen c`) 지원 및 README 작동 원리 문서를 추가했습니다.
 
@@ -29,7 +29,7 @@
 
 ---
 
-## Developer Notes & What's New (English)
+## What's New (English)
 
 After testing v1.0.1 in Dark Mode and on a Galaxy Book5 Pro (Intel Core Ultra 7 258V), I fixed the Dark Mode text bug, unified per-tier thread count formatting, added AMD mobile hybrid (`Zen + Zen c`) support, and expanded the README with collapsible architecture documentation.
 
