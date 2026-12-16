@@ -40,7 +40,7 @@ public sealed class UiRegressionTests
             .Any(setter => string.Equals((string?)setter.Attribute("Property"), "Foreground", StringComparison.Ordinal));
         Assert.False(hasForegroundSetter, "Implicit TextBlock style must not hardcode Foreground so button/pill Foreground inheritance works.");
 
-        foreach (string styleKey in new[] { "BaseButtonStyle", "PrimaryButtonStyle", "DangerButtonStyle", "NavTabStyle", "OptionPillStyle", "BylineBadgeButtonStyle" })
+        foreach (string styleKey in new[] { "BaseButtonStyle", "PrimaryButtonStyle", "ApplyChangeButtonStyle", "DangerButtonStyle", "NavTabStyle", "OptionPillStyle", "BylineBadgeButtonStyle" })
         {
             XElement style = themeDoc.Descendants(WpfNs + "Style")
                 .Single(s => (string?)s.Attribute(XamlNs + "Key") == styleKey);
@@ -387,20 +387,20 @@ public sealed class UiRegressionTests
         Assert.Equal(new[] { "TabProgramsRadio", "TabMonitorRadio", "TabSettingsRadio" }, navTabNames);
 
         string devInfoText = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "DeveloperInfo.cs"));
-        Assert.Contains("Version = \"v1.0.3\"", devInfoText, StringComparison.Ordinal);
+        Assert.Contains("Version = \"v1.0.4\"", devInfoText, StringComparison.Ordinal);
 
         string appCsproj = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "CoreOptimizer.App.csproj"));
-        Assert.Contains("<Version>1.0.3</Version>", appCsproj, StringComparison.Ordinal);
+        Assert.Contains("<Version>1.0.4</Version>", appCsproj, StringComparison.Ordinal);
 
         string coreCsproj = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.Core", "CoreOptimizer.Core.csproj"));
-        Assert.Contains("<Version>1.0.3</Version>", coreCsproj, StringComparison.Ordinal);
+        Assert.Contains("<Version>1.0.4</Version>", coreCsproj, StringComparison.Ordinal);
 
         string manifest = File.ReadAllText(Path.Combine(root, "src", "CoreOptimizer.App", "app.manifest"));
-        Assert.Contains("version=\"1.0.3.0\"", manifest, StringComparison.Ordinal);
+        Assert.Contains("version=\"1.0.4.0\"", manifest, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void SettingsIncludesManualUpdateCheckCardAtBottom()
+    public void SettingsPlacesManualUpdateCheckCardAboveUiScale()
     {
         string root = FindRepoRoot();
         string xamlPath = Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml");
@@ -417,7 +417,12 @@ public sealed class UiRegressionTests
 
         var settingsCards = settingsStack!.Elements().Where(e => e.Name.LocalName == "Border").ToList();
         Assert.NotEmpty(settingsCards);
-        Assert.Equal("SettingsUpdateCard", settingsCards[^1].Attribute(xNs + "Name")?.Value);
+
+        int updateIndex = settingsCards.FindIndex(c => (string?)c.Attribute(xNs + "Name") == "SettingsUpdateCard");
+        int scaleIndex = settingsCards.FindIndex(c => (string?)c.Attribute(xNs + "Name") == "SettingsScaleCard");
+        Assert.True(updateIndex >= 0, "SettingsUpdateCard not found in Settings tab.");
+        Assert.True(scaleIndex >= 0, "SettingsScaleCard not found in Settings tab.");
+        Assert.Equal(updateIndex + 1, scaleIndex);
 
         string xamlText = File.ReadAllText(xamlPath);
         Assert.Contains("x:Name=\"CheckUpdatesButton\"", xamlText, StringComparison.Ordinal);
@@ -433,6 +438,75 @@ public sealed class UiRegressionTests
         Assert.Single(vmText.Split("CheckLatestReleaseAsync", StringSplitOptions.None)
             .Skip(1)
             .ToArray());
+    }
+
+    [Fact]
+    public void SavedApplyButtonUsesMutedDisabledStyleAndRowsEllipsizeLongNames()
+    {
+        string root = FindRepoRoot();
+        XNamespace sysNs = "clr-namespace:System;assembly=mscorlib";
+
+        foreach (string colorFile in new[] { "Colors.Light.xaml", "Colors.Dark.xaml" })
+        {
+            var colorDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", colorFile));
+            var keys = colorDoc.Descendants(WpfNs + "SolidColorBrush")
+                .Select(b => (string)b.Attribute(XamlNs + "Key")!)
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.Contains("BrushPrimaryDisabledBg", keys);
+            Assert.Contains("BrushPrimaryDisabledBorder", keys);
+            Assert.Contains("BrushPrimaryDisabledFg", keys);
+        }
+
+        var themeDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Theme.xaml"));
+        XElement applyStyle = themeDoc.Descendants(WpfNs + "Style")
+            .Single(s => (string?)s.Attribute(XamlNs + "Key") == "ApplyChangeButtonStyle");
+
+        XElement hoverMultiTrigger = applyStyle.Descendants(WpfNs + "MultiTrigger").Single();
+        var conditions = hoverMultiTrigger.Elements(WpfNs + "MultiTrigger.Conditions")
+            .Elements(WpfNs + "Condition")
+            .Select(c => ((string?)c.Attribute("Property"), (string?)c.Attribute("Value")))
+            .ToHashSet();
+        Assert.Contains(("IsEnabled", "True"), conditions);
+        Assert.Contains(("IsMouseOver", "True"), conditions);
+
+        XElement disabledTrigger = applyStyle.Descendants(WpfNs + "Trigger")
+            .Single(t => (string?)t.Attribute("Property") == "IsEnabled" && (string?)t.Attribute("Value") == "False");
+        var disabledSetters = disabledTrigger.Elements(WpfNs + "Setter")
+            .Select(s => ((string?)s.Attribute("Property"), (string?)s.Attribute("Value")))
+            .ToHashSet();
+        Assert.Contains(("Background", "{DynamicResource BrushPrimaryDisabledBg}"), disabledSetters);
+        Assert.Contains(("BorderBrush", "{DynamicResource BrushPrimaryDisabledBorder}"), disabledSetters);
+        Assert.Contains(("Foreground", "{DynamicResource BrushPrimaryDisabledFg}"), disabledSetters);
+        Assert.Contains(("Cursor", "Arrow"), disabledSetters);
+
+        var mainDoc = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "MainWindow.xaml"));
+        Assert.Equal("1080", (string?)mainDoc.Root?.Attribute("Width"));
+        Assert.Equal("1000", (string?)mainDoc.Root?.Attribute("MinWidth"));
+        Assert.Equal("680", (string?)mainDoc.Root?.Attribute("MinHeight"));
+
+        XElement savedApplyBtn = mainDoc.Descendants(WpfNs + "Button")
+            .Single(b => (string?)b.Attribute(XamlNs + "Name") == "SavedApplyButton");
+        Assert.Equal("{StaticResource ApplyChangeButtonStyle}", (string?)savedApplyBtn.Attribute("Style"));
+        Assert.Equal("{DynamicResource BtnApply}", (string?)savedApplyBtn.Attribute("Content"));
+        Assert.Equal("{Binding IsDirty}", (string?)savedApplyBtn.Attribute("IsEnabled"));
+
+        var listBoxes = mainDoc.Descendants(WpfNs + "ListBox").ToList();
+        Assert.Equal(2, listBoxes.Count);
+        foreach (XElement lb in listBoxes)
+        {
+            Assert.Contains(
+                lb.Descendants(WpfNs + "TextBlock"),
+                tb => (string?)tb.Attribute("TextTrimming") == "CharacterEllipsis");
+        }
+
+        var ko = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Strings.ko.xaml"))
+            .Descendants(sysNs + "String")
+            .ToDictionary(el => (string)el.Attribute(XamlNs + "Key")!, el => el.Value);
+        var en = XDocument.Load(Path.Combine(root, "src", "CoreOptimizer.App", "Resources", "Strings.en.xaml"))
+            .Descendants(sysNs + "String")
+            .ToDictionary(el => (string)el.Attribute(XamlNs + "Key")!, el => el.Value);
+        Assert.Equal("변경", ko["BtnApply"]);
+        Assert.Equal("Apply", en["BtnApply"]);
     }
 
     [Fact]

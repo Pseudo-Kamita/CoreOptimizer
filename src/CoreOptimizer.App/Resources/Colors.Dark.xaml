@@ -21,6 +21,9 @@
     <SolidColorBrush x:Key="BrushAccentForeground" Color="#FFFFFF" />
     <SolidColorBrush x:Key="BrushAccentTint" Color="#243B82F6" />
     <SolidColorBrush x:Key="BrushAccentText" Color="#93C5FD" />
+    <SolidColorBrush x:Key="BrushPrimaryDisabledBg" Color="#333740" />
+    <SolidColorBrush x:Key="BrushPrimaryDisabledBorder" Color="#404550" />
+    <SolidColorBrush x:Key="BrushPrimaryDisabledFg" Color="#737A87" />
 
     <!-- Semantic Status Pills -->
     <SolidColorBrush x:Key="BrushGreenTint" Color="#2010B981" />

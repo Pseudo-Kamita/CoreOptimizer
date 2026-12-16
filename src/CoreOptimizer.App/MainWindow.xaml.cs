@@ -219,7 +219,7 @@ public partial class MainWindow : Window
 
     private void OnSavedSaveClicked(object sender, RoutedEventArgs e)
     {
-        if ((sender as WpfFrameworkElement)?.DataContext is SavedRuleItem item)
+        if ((sender as WpfFrameworkElement)?.DataContext is SavedRuleItem item && item.IsDirty)
         {
             ViewModel.SaveExistingRule(item);
         }

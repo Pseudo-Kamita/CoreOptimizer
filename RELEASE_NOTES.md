@@ -1,31 +1,45 @@
-# Core Optimizer v1.0.3
+# Core Optimizer v1.0.4
 
 ## 변경사항 (한국어)
 
-### 1. 설정 탭 수동 업데이트 확인 (`새 버전 확인`) 추가
-- **원칙 유지 (자동 백그라운드 통신·텔레메트리 없음)**: 앱 실행 중이나 시작 시 백그라운드로 네트워크 요청을 전혀 보내지 않으며, 사용자가 **설정** 탭 맨 아래의 **새 버전 확인** 버튼을 직접 눌렀을 때만 GitHub 공개 릴리스 API(`api.github.com/repos/Pseudo-Kamita/CoreOptimizer/releases/latest`)를 1회 익명 조회(8초 타임아웃)합니다.
-- **직관적인 상태 표시 및 다운로드 연결**:
-  - 최신 버전인 경우 버튼 옆에 흐린 회색으로 `현재 최신 버전입니다 (v1.0.3)`를 표시합니다.
-  - 더 새로운 릴리스가 감지되면 강조 색상으로 버전명을 안내하고, 바로 옆에 **최신 파일 다운로드**(릴리스 `.exe` 직접 연결) 및 **릴리스 보기**(GitHub 릴리스 페이지 열기) 버튼을 함께 표시합니다.
-  - 오프라인 상태이거나 요청에 실패하면 앱 동작에 영향을 주지 않고 안전하게 안내 문구만 표시합니다.
-- **보안 검증**: API 응답에 포함된 다운로드 링크와 릴리스 링크는 공식 GitHub HTTPS 호스트(`github.com` 및 GitHub 공식 릴리스 자산 호스트)인지 검증한 경우에만 열리도록 제한했습니다.
+### 1. 설정 저장된 프로그램 `변경` 버튼 상태 개선
+- **버튼 문구 및 시각 구분**: **설정 저장된 프로그램** 목록의 `저장` 버튼을 **`변경`**으로 바꾸고, 변경 사항이 있을 때만 강조 파란색으로 활성화되도록 개선했습니다.
+- **미변경 상태 호버 차단**: 토글·드롭다운·고급 옵션에 변경 사항이 없을 때는 채도가 낮은 흐린 회청색 비활성 스타일을 적용하며, 마우스를 올려도 hover 색 변화나 커서 변경이 발생하지 않도록 정리했습니다.
+- **`사용자 지정` 복원 처리**: 저장된 `사용자 지정` 규칙에서 프리셋을 다른 값으로 바꿨다가 다시 `사용자 지정`으로 되돌리면 기존 마스크가 복원되며 버튼 상태가 자동으로 비활성화됩니다.
 
-### 2. Edge / Windows SmartScreen 다운로드 안내 (1줄 팁)
+### 2. 긴 프로그램 이름 말줄임 처리 및 창 크기 균형 조정
+- **고해상도 DPI·좁은 창 버튼 가림 방지**: **실행 중인 프로그램**과 **설정 저장된 프로그램** 목록에서 긴 프로그램 이름·실행 파일명·요약이 줄바꿈되거나 오른쪽 **고급 / 변경 / 삭제** 버튼을 밀어내지 않도록 `Grid` 기반으로 재구성하고 말줄임(`...`) 및 마우스 오버 툴팁을 적용했습니다.
+- **가로폭 및 최소 창 크기 최적화**: 창이 지나치게 넓지 않으면서도 `프로그램 관리` 도구 모음·버튼과 `CPU 모니터` 논리 코어 그래프(가로 5열 기준)가 깔끔하게 유지되도록 기본 창 크기를 **`1080 × 800`**, 최소 크기를 **`1000 × 680`**으로 조정했습니다. (`CPU 모니터`의 논리 코어별 실시간 그래프 영역은 가로 스크롤을 비활성화했습니다.)
+
+### 3. 설정 탭 `업데이트 확인` 위치 이동
+- 자주 바꾸지 않는 UI 배율·언어·리프레시 주기 아래쪽까지 스크롤하지 않아도 바로 확인할 수 있도록, **업데이트 확인** 블록을 **테마** 아래, **UI 배율** 바로 위로 이동했습니다.
+
+### 4. 개발자 정보 이름 통일
+- 개발자 정보 탭의 개발자 이름 표기를 한국어·영어 모두 **`Dongwook`**으로 통일했습니다. *(상단 `by Wook` 배지는 기존과 동일)*
+
+### 5. Edge / Windows SmartScreen 다운로드 안내 (1줄 팁)
 - 미서명 개인 오픈소스 단일 실행 파일(`.exe`) 특성상 초기 다운로드 누적이 적을 때 Edge에서 `"일반적으로 다운로드되지 않습니다"` 또는 Microsoft Defender SmartScreen 경고가 표시될 수 있습니다. 이는 정상적인 미서명 경고이므로 Edge에서 **더보기(···) → 유지**, 실행 시 **추가 정보 → 실행**을 선택해 실행하실 수 있습니다.
 
 ---
 
 ## What's New (English)
 
-### 1. Opt-In Manual Update Check (`Check for Updates`) in Settings
-- **Strict Privacy (Zero Background Networking / Telemetry)**: Core Optimizer never performs automatic startup or background update checks. Only when you click **Check for Updates** at the bottom of the **Settings** tab does it perform a single anonymous 8-second-timeout request to the public GitHub Releases API (`api.github.com/repos/Pseudo-Kamita/CoreOptimizer/releases/latest`).
-- **Clear Status & Quick Action Buttons**:
-  - When already running the latest release, shows `You're up to date (v1.0.3)` in muted gray beside the button.
-  - When a newer version is found, highlights the new version tag and displays **Download Latest** (direct `.exe` asset link) and **View Release** (GitHub Release page) buttons.
-  - Network failures or timeouts are handled gracefully without affecting core management.
-- **URL Allowlist Validation**: Release and asset URLs returned by the API are strictly validated to be official GitHub HTTPS release hosts before launching the browser.
+### 1. Stateful `Apply` Button in Saved Programs
+- **Clearer Visual Feedback**: Renamed the `Save` button inside **Saved Programs** to **`Apply`** and highlighted it in accent blue only when a rule actually has pending changes.
+- **Zero Hover Distraction When Clean**: When there are no unsaved edits, the button stays in a muted slate-gray disabled style with no hover color shift or hand cursor.
+- **Custom Mask Reset**: Switching a saved `Custom` rule to another preset and back restores its saved custom mask and cleanly clears the pending-change state.
 
-### 2. Edge / Windows Defender SmartScreen Tip
+### 2. Long Name Ellipsis & Balanced Window Sizing
+- **No Clipped Action Buttons on High-DPI / Narrow Windows**: Rebuilt **Running Programs** and **Saved Programs** row name columns with `Grid` + `TextTrimming="CharacterEllipsis"` and tooltips so long names and summaries truncate cleanly instead of pushing **Advanced / Apply / Delete** off screen.
+- **Compact Yet Roomy Dimensions**: Tuned the default window size to **`1080 × 800`** and minimum size to **`1000 × 680`** so the window feels compact while comfortably preserving the toolbar and a 5-column per-core graph grid in **CPU Monitor** (`HorizontalScrollBarVisibility="Disabled"`).
+
+### 3. Repositioned Update Check Card in Settings
+- Moved **Check for Updates** up to sit directly between **Theme** and **UI Scale** so users can check for updates without scrolling past infrequently changed settings.
+
+### 4. Unified Developer Name Display
+- Unified the developer name displayed inside the Developer Info tab to **`Dongwook`** in both Korean and English *(the header `by Wook` badge remains unchanged)*.
+
+### 5. Edge / Windows Defender SmartScreen Tip
 - Because `CoreOptimizer.exe` is an unsigned independent open-source portable binary, Edge or Windows SmartScreen may show a warning before enough users download a new release: choose **More actions (`···`) → Keep** in Edge, and **More info → Run anyway** on launch.
 
 ---
@@ -36,4 +50,4 @@ Compare the hash printed by PowerShell with `CoreOptimizer.exe.sha256`:
 Get-FileHash .\CoreOptimizer.exe -Algorithm SHA256
 ```
 
-**Full Changelog**: https://github.com/Pseudo-Kamita/CoreOptimizer/compare/v1.0.2...v1.0.3
+**Full Changelog**: https://github.com/Pseudo-Kamita/CoreOptimizer/compare/v1.0.3...v1.0.4

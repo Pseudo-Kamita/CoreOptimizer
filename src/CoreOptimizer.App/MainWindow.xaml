@@ -4,10 +4,10 @@
         xmlns:conv="clr-namespace:CoreOptimizer.App.Converters"
         xmlns:ctrl="clr-namespace:CoreOptimizer.App.Controls"
         Title="Core Optimizer"
-        Width="1160"
+        Width="1080"
         Height="800"
-        MinWidth="940"
-        MinHeight="660"
+        MinWidth="1000"
+        MinHeight="680"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BrushBgWindow}"
         Foreground="{DynamicResource BrushTextPrimary}"
@@ -88,7 +88,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" TextElement.Foreground="{TemplateBinding Foreground}" />
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
@@ -152,7 +152,8 @@
                         <TextBlock Text="{Binding CpuHeaderSummary}"
                                    FontSize="{DynamicResource FontSizeBase}"
                                    FontWeight="Medium"
-                                   Foreground="{DynamicResource BrushTextSecondary}" />
+                                   Foreground="{DynamicResource BrushTextSecondary}"
+                                   TextTrimming="CharacterEllipsis" />
                     </Border>
                 </StackPanel>
 
@@ -294,7 +295,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Grid Width="210" Margin="0,0,8,0">
+                                <Grid Width="185" Margin="0,0,8,0">
                                     <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource AdaptiveTextBoxStyle}" />
                                     <TextBlock Text="{DynamicResource PlaceholderSearchRunning}"
@@ -307,7 +308,7 @@
                                                Visibility="{Binding SearchQuery, Converter={StaticResource EmptyStrToVis}}" />
                                 </Grid>
 
-                                <ComboBox Width="192"
+                                <ComboBox Width="170"
                                           Margin="0,0,10,0"
                                           Style="{StaticResource AdaptiveComboBoxStyle}"
                                           ItemsSource="{Binding SortOptions}"
@@ -342,33 +343,50 @@
                                             Padding="12,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" MinWidth="180" />
-                                                <ColumnDefinition Width="72" />
-                                                <ColumnDefinition Width="72" />
-                                                <ColumnDefinition Width="84" />
-                                                <ColumnDefinition Width="222" />
+                                                <ColumnDefinition Width="*" MinWidth="160" />
+                                                <ColumnDefinition Width="68" />
+                                                <ColumnDefinition Width="68" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="208" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
                                             <!-- App Icon + Name -->
-                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushBgCard}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" Margin="0,0,10,0">
+                                            <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushBgCard}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" Margin="0,0,10,0">
                                                     <Grid>
                                                         <TextBlock Text="▸" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushAccent}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                         <Image Source="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" />
                                                     </Grid>
                                                 </Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="220" />
-                                                        <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="4" Background="{DynamicResource BrushBgSubtleChip}" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <Grid HorizontalAlignment="Left">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="{Binding DisplayName}"
+                                                                   FontSize="{DynamicResource FontSizeMd}"
+                                                                   FontWeight="SemiBold"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding DisplayName}" />
+                                                        <Border Grid.Column="1" Margin="6,0,0,0" Padding="5,1" CornerRadius="4" Background="{DynamicResource BrushBgSubtleChip}" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding InstanceCountDisplay}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextSecondary}" />
                                                         </Border>
-                                                    </StackPanel>
-                                                    <TextBlock Text="{Binding ExecutableName}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding ExecutableName}"
+                                                               FontSize="{DynamicResource FontSizeSm}"
+                                                               Foreground="{DynamicResource BrushTextMuted}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               ToolTip="{Binding ExecutableName}" />
                                                 </StackPanel>
-                                            </StackPanel>
+                                            </Grid>
 
                                             <!-- CPU % -->
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
@@ -489,7 +507,7 @@
                                                 <ColumnDefinition Width="48" />
                                                 <ColumnDefinition Width="*" MinWidth="180" />
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="222" />
+                                                <ColumnDefinition Width="208" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
@@ -500,31 +518,42 @@
                                                       HorizontalAlignment="Left" />
 
                                             <!-- App Info + Summary -->
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushBgCard}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" Margin="0,0,10,0">
+                                            <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushBgCard}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" Margin="0,0,10,0">
                                                     <Grid>
                                                         <TextBlock Text="✓" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushGreenText}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                         <Image Source="{Binding Icon}" Width="18" Height="18" Stretch="Uniform" />
                                                     </Grid>
                                                 </Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold" />
-                                                        <TextBlock Text="{Binding ExecutableName, StringFormat=' ({0})'}"
-                                                                   FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}"
-                                                                   VerticalAlignment="Center" />
-                                                    </StackPanel>
-                                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                        <TextBlock Text="{Binding AssignedCoresSummary}"
-                                                                   FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushAccentText}" />
-                                                        <Border Visibility="{Binding HasExtraBadge, Converter={StaticResource BoolToVis}}"
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutableName}">
+                                                        <Run Text="{Binding DisplayName, Mode=OneWay}" FontSize="{DynamicResource FontSizeMd}" FontWeight="SemiBold" />
+                                                        <Run Text="{Binding ExecutableName, Mode=OneWay, StringFormat=' ({0})'}" FontSize="{DynamicResource FontSizeSm}" Foreground="{DynamicResource BrushTextMuted}" />
+                                                    </TextBlock>
+                                                    <Grid HorizontalAlignment="Left" Margin="0,2,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="{Binding AssignedCoresSummary}"
+                                                                   FontSize="{DynamicResource FontSizeSm}"
+                                                                   Foreground="{DynamicResource BrushAccentText}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding AssignedCoresSummary}" />
+                                                        <Border Grid.Column="1"
+                                                                Visibility="{Binding HasExtraBadge, Converter={StaticResource BoolToVis}}"
                                                                 Margin="8,0,0,0" Padding="5,1" CornerRadius="4" Background="{DynamicResource BrushBgSubtleChip}">
                                                             <TextBlock Text="{Binding ExtraBadgeText}" FontSize="{DynamicResource FontSizeXs}" Foreground="{DynamicResource BrushTextSecondary}" />
                                                         </Border>
-                                                    </StackPanel>
+                                                    </Grid>
                                                 </StackPanel>
-                                            </StackPanel>
+                                            </Grid>
 
                                             <!-- Live Status Pill -->
                                             <Border Grid.Column="2"
@@ -549,15 +578,17 @@
                                                       VerticalAlignment="Center"
                                                       Margin="0,0,10,0" />
 
-                                            <!-- Actions: Advanced + Save + Delete -->
+                                            <!-- Actions: Advanced + Apply (when dirty) + Delete -->
                                             <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Button Style="{StaticResource BaseButtonStyle}"
                                                         Content="{DynamicResource BtnAdvanced}"
                                                         Padding="11,6"
                                                         Margin="0,0,6,0"
                                                         Click="OnSavedAdvancedClicked" />
-                                                <Button Style="{StaticResource PrimaryButtonStyle}"
-                                                        Content="{DynamicResource BtnSave}"
+                                                <Button x:Name="SavedApplyButton"
+                                                        Style="{StaticResource ApplyChangeButtonStyle}"
+                                                        Content="{DynamicResource BtnApply}"
+                                                        IsEnabled="{Binding IsDirty}"
                                                         MinWidth="64"
                                                         Padding="11,6"
                                                         Margin="0,0,6,0"
@@ -719,7 +750,7 @@
 
                         <TextBlock Grid.Row="0" Text="{DynamicResource MonitorThreadsHeader}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,12" />
 
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding CoreMonitorTiles}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -728,7 +759,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Width="178"
+                                        <Border Width="174"
                                                 Height="118"
                                                 Margin="0,0,8,8"
                                                 Padding="10,8"
@@ -862,8 +893,48 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Manual Update Check (Strictly Opt-In) -->
+                    <Border x:Name="SettingsUpdateCard" Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SettingsUpdateSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SettingsUpdateDesc}"
+                                       FontSize="{DynamicResource FontSizeSm}"
+                                       Foreground="{DynamicResource BrushTextMuted}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,12" />
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="CheckUpdatesButton"
+                                        Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnCheckUpdates}"
+                                        IsEnabled="{Binding CanCheckForUpdates}"
+                                        Click="OnCheckUpdatesClicked"
+                                        Margin="0,0,12,6" />
+                                <TextBlock x:Name="UpdateStatusTextBlock"
+                                           Text="{Binding UpdateStatusText}"
+                                           Foreground="{Binding UpdateStatusForeground}"
+                                           FontWeight="{Binding UpdateStatusFontWeight}"
+                                           FontSize="{DynamicResource FontSizeBase}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,6" />
+                                <Button x:Name="DownloadLatestButton"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="{DynamicResource BtnDownloadLatest}"
+                                        Visibility="{Binding HasDirectDownloadUrl, Converter={StaticResource BoolToVis}}"
+                                        Click="OnDownloadLatestClicked"
+                                        Margin="0,0,8,6" />
+                                <Button x:Name="OpenLatestReleaseButton"
+                                        Style="{StaticResource BaseButtonStyle}"
+                                        Content="{DynamicResource BtnViewRelease}"
+                                        Visibility="{Binding HasReleasePageUrl, Converter={StaticResource BoolToVis}}"
+                                        Click="OnOpenLatestReleaseClicked"
+                                        Margin="0,0,0,6" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Text Size / UI Scale (80% - 120% Slider) -->
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                    <Border x:Name="SettingsScaleCard" Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <TextBlock Text="{DynamicResource SettingsScaleSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" VerticalAlignment="Center" />
@@ -989,50 +1060,10 @@
                     </Border>
 
                     <!-- About -->
-                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,12">
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,8">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource SettingsAboutSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,8" />
                             <ContentControl Template="{StaticResource AboutBulletListTemplate}" Focusable="False" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Manual Update Check (Strictly Opt-In) -->
-                    <Border x:Name="SettingsUpdateCard" Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,8">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource SettingsUpdateSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,4" />
-                            <TextBlock Text="{DynamicResource SettingsUpdateDesc}"
-                                       FontSize="{DynamicResource FontSizeSm}"
-                                       Foreground="{DynamicResource BrushTextSecondary}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,0,0,12" />
-                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button x:Name="CheckUpdatesButton"
-                                        Style="{StaticResource BaseButtonStyle}"
-                                        Content="{DynamicResource BtnCheckUpdates}"
-                                        IsEnabled="{Binding CanCheckForUpdates}"
-                                        Click="OnCheckUpdatesClicked"
-                                        Margin="0,0,12,6" />
-                                <TextBlock x:Name="UpdateStatusTextBlock"
-                                           Text="{Binding UpdateStatusText}"
-                                           Foreground="{Binding UpdateStatusForeground}"
-                                           FontWeight="{Binding UpdateStatusFontWeight}"
-                                           FontSize="{DynamicResource FontSizeBase}"
-                                           TextWrapping="Wrap"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,12,6" />
-                                <Button x:Name="DownloadLatestButton"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Content="{DynamicResource BtnDownloadLatest}"
-                                        Visibility="{Binding HasDirectDownloadUrl, Converter={StaticResource BoolToVis}}"
-                                        Click="OnDownloadLatestClicked"
-                                        Margin="0,0,8,6" />
-                                <Button x:Name="OpenLatestReleaseButton"
-                                        Style="{StaticResource BaseButtonStyle}"
-                                        Content="{DynamicResource BtnViewRelease}"
-                                        Visibility="{Binding HasReleasePageUrl, Converter={StaticResource BoolToVis}}"
-                                        Click="OnOpenLatestReleaseClicked"
-                                        Margin="0,0,0,6" />
-                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -1095,7 +1126,7 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource DevContactSection}" FontSize="{DynamicResource FontSizeLg}" FontWeight="Bold" Margin="0,0,0,14" />
 
-                            <!-- Developer Row (Localized 임동욱 / Lim Dongwook) -->
+                            <!-- Developer Row (Dongwook) -->
                             <Border Background="{DynamicResource BrushBgElevated}" BorderBrush="{DynamicResource BrushBorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>

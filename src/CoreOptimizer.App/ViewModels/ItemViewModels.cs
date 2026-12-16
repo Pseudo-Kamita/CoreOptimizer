@@ -399,6 +399,10 @@ public sealed class SavedRuleItem : ObservableObject
                 {
                     _customMask = _topology.ResolveMask(value);
                 }
+                else if (_savedRule.Preset == CorePreset.Custom && _savedRule.CustomMask != 0)
+                {
+                    _customMask = _savedRule.CustomMask;
+                }
                 else if ((_customMask & _topology.AllCoresMask) == 0)
                 {
                     _customMask = _topology.AllCoresMask;

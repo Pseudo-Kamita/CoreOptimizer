@@ -50,6 +50,7 @@
 
     <sys:String x:Key="BtnAdvanced">고급</sys:String>
     <sys:String x:Key="BtnSave">저장</sys:String>
+    <sys:String x:Key="BtnApply">변경</sys:String>
     <sys:String x:Key="BtnDelete">삭제</sys:String>
 
     <sys:String x:Key="StatusApplied">적용됨</sys:String>
@@ -175,8 +176,8 @@
     <sys:String x:Key="ToastActionFailed">작업을 완료하지 못했습니다: {0}</sys:String>
     <sys:String x:Key="ToastAutostartUpdated">자동 시작 설정이 업데이트되었습니다.</sys:String>
     <sys:String x:Key="SettingsAboutSection">정보 및 기술 안내</sys:String>
-    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.3 by Wook (MIT 오픈소스)&#x0a;- 유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.&#x0a;- 사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.&#x0a;- Windows 전원 모드를 임의로 변경하지 않습니다.&#x0a;- 커널 레벨 안티치트(Vanguard, EAC 등)가 적용된 게임은 보안 정책상 코어 변경이 제한될 수 있습니다.</sys:String>
-    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.3 by Wook (MIT 오픈소스)</sys:String>
+    <sys:String x:Key="SettingsAboutBody" xml:space="preserve">Core Optimizer v1.0.4 by Wook (MIT 오픈소스)&#x0a;- 유료 알림, 광고, 텔레메트리 없이 단일 실행 파일로 동작합니다.&#x0a;- 사용자가 직접 저장한 프로그램에만 코어 설정을 적용합니다.&#x0a;- Windows 전원 모드를 임의로 변경하지 않습니다.&#x0a;- 커널 레벨 안티치트(Vanguard, EAC 등)가 적용된 게임은 보안 정책상 코어 변경이 제한될 수 있습니다.</sys:String>
+    <sys:String x:Key="SettingsAboutHeader">Core Optimizer v1.0.4 by Wook (MIT 오픈소스)</sys:String>
     <sys:String x:Key="SettingsUpdateSection">업데이트 확인</sys:String>
     <sys:String x:Key="SettingsUpdateDesc">자동 백그라운드 통신이나 텔레메트리는 사용하지 않습니다. 아래 버튼을 눌렀을 때만 GitHub 공개 API를 1회 조회합니다.</sys:String>
     <sys:String x:Key="BtnCheckUpdates">새 버전 확인</sys:String>
@@ -195,7 +196,7 @@
     <sys:String x:Key="DevHeroSummary">Intel 하이브리드(P+E) 및 AMD 듀얼 CCD CPU 환경에서 사용자가 지정한 프로그램에만 원하는 코어를 간편하게 할당하고, 재시작 이후에도 설정을 자동으로 유지하는 경량 오픈소스 유틸리티입니다. 실시간 코어별 사용률 모니터링과 프로세스별 세부 코어·우선순위·효율성 모드(EcoQoS) 제어를 지원합니다.</sys:String>
     <sys:String x:Key="DevContactSection">개발자 연락처 및 링크</sys:String>
     <sys:String x:Key="DevNameLabel">개발자</sys:String>
-    <sys:String x:Key="DevFullName">임동욱</sys:String>
+    <sys:String x:Key="DevFullName">Dongwook</sys:String>
     <sys:String x:Key="DevGitHubLabel">GitHub</sys:String>
     <sys:String x:Key="DevEmailLabel">이메일</sys:String>
     <sys:String x:Key="DevWebsiteLabel">웹사이트</sys:String>

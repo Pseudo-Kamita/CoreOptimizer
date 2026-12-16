@@ -55,8 +55,8 @@ public sealed class LocalizationParityTests
         Assert.True(missingInEn.Count == 0, "Missing keys in Strings.en.xaml: " + string.Join(", ", missingInEn));
         Assert.True(missingInKo.Count == 0, "Missing keys in Strings.ko.xaml: " + string.Join(", ", missingInKo));
 
-        Assert.Equal("임동욱", ko["DevFullName"]);
-        Assert.Equal("Lim Dongwook", en["DevFullName"]);
+        Assert.Equal("Dongwook", ko["DevFullName"]);
+        Assert.Equal("Dongwook", en["DevFullName"]);
 
         foreach (var kvp in ko)
         {
